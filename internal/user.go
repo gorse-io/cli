@@ -104,7 +104,7 @@ var getUserCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		user, err := newClient(cmd).GetUser(cmd.Context(), args[0])
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: API request failed: %v\n", err)
+			cmd.PrintErrf("Error: API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		output := cmd.OutOrStdout()

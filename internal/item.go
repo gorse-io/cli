@@ -136,7 +136,7 @@ var itemCategoriesCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		categories, err := newClient(cmd).GetCategories()
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		for _, category := range categories {
@@ -152,7 +152,7 @@ var getItemCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		item, err := newClient(cmd).GetItem(cmd.Context(), args[0])
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: API request failed: %v\n", err)
+			cmd.PrintErrf("Error: API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		output := cmd.OutOrStdout()

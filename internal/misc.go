@@ -35,7 +35,7 @@ var PsCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		tasks, err := newClient(cmd).GetTasks()
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		t := table.NewWriter()
@@ -63,17 +63,17 @@ var DumpCmd = &cobra.Command{
 		outputPath := args[0]
 		file, err := os.Create(outputPath)
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to create dump file %q: %v\n", outputPath, err)
+			cmd.PrintErrf("Error: failed to create dump file %q: %v\n", outputPath, err)
 			os.Exit(1)
 		}
 		err = newClient(cmd).Dump(file)
 		closeErr := file.Close()
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		if closeErr != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to close dump file: %v\n", closeErr)
+			cmd.PrintErrf("Error: failed to close dump file: %v\n", closeErr)
 			os.Exit(1)
 		}
 		fmt.Fprintln(cmd.OutOrStdout(), "Data dumped to "+outputPath)
@@ -90,7 +90,7 @@ var RestoreCmd = &cobra.Command{
 		fmt.Fprintf(cmd.OutOrStdout(), "Restore data from %s? Existing users, items, feedback, and cache will be overwritten. Confirm [y/N]: ", args[0])
 		input, err := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
 		if err != nil && !errors.Is(err, io.EOF) {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read confirmation: %v\n", err)
+			cmd.PrintErrf("Error: failed to read confirmation: %v\n", err)
 			os.Exit(1)
 		}
 		if !strings.EqualFold(strings.TrimSpace(input), "y") {
@@ -99,17 +99,17 @@ var RestoreCmd = &cobra.Command{
 		}
 		file, err := os.Open(args[0])
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to open restore file %q: %v\n", args[0], err)
+			cmd.PrintErrf("Error: failed to open restore file %q: %v\n", args[0], err)
 			os.Exit(1)
 		}
 		stats, err := newClient(cmd).Restore(io.NopCloser(file))
 		closeErr := file.Close()
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		if closeErr != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to close restore file: %v\n", closeErr)
+			cmd.PrintErrf("Error: failed to close restore file: %v\n", closeErr)
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Restored %d users, %d items, %d feedback in %s.\n",
@@ -123,7 +123,7 @@ var GetStatsCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		stats, err := newClient(cmd).GetStats()
 		if err != nil {
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		output := cmd.OutOrStdout()
@@ -151,37 +151,34 @@ func requireEndpointAndKey(cmd *cobra.Command) (string, string) {
 	if endpoint == "" || apiKey == "" {
 		switch {
 		case endpoint == "" && apiKey == "":
-			output := cmd.ErrOrStderr()
-			_, _ = fmt.Fprintln(output, "Error: no Gorse application is selected and no endpoint/API key was provided.")
-			_, _ = fmt.Fprintln(output)
-			_, _ = fmt.Fprintln(output, "Create an application:")
-			_, _ = fmt.Fprintln(output, "  gorse-cli application add dev --endpoint http://localhost:8088")
-			_, _ = fmt.Fprintln(output, "Or use environment variables:")
-			_, _ = fmt.Fprintln(output, "  GORSE_ADMIN_ENDPOINT=http://localhost:8088 GORSE_ADMIN_API_KEY=<api-key> "+cmd.CommandPath())
-			_, _ = fmt.Fprintln(output, "Or pass credentials for this command:")
-			_, _ = fmt.Fprintln(output, "  "+cmd.CommandPath()+" --endpoint http://localhost:8088 --api-key <api-key>")
+			cmd.PrintErrln("Error: no Gorse application is selected and no endpoint/API key was provided.")
+			cmd.PrintErrln()
+			cmd.PrintErrln("Create an application:")
+			cmd.PrintErrln("  gorse-cli application add dev --endpoint http://localhost:8088")
+			cmd.PrintErrln("Or use environment variables:")
+			cmd.PrintErrln("  GORSE_ADMIN_ENDPOINT=http://localhost:8088 GORSE_ADMIN_API_KEY=<api-key> "+cmd.CommandPath())
+			cmd.PrintErrln("Or pass credentials for this command:")
+			cmd.PrintErrln("  "+cmd.CommandPath()+" --endpoint http://localhost:8088 --api-key <api-key>")
 			os.Exit(1)
 		case endpoint == "":
-			output := cmd.ErrOrStderr()
-			_, _ = fmt.Fprintln(output, "Error: missing Gorse base URL.")
-			_, _ = fmt.Fprintln(output)
-			_, _ = fmt.Fprintln(output, "Use a saved application:")
-			_, _ = fmt.Fprintln(output, "  gorse-cli application use <name>")
-			_, _ = fmt.Fprintln(output, "Or set an environment variable:")
-			_, _ = fmt.Fprintln(output, "  GORSE_ADMIN_ENDPOINT=http://localhost:8088 "+cmd.CommandPath())
-			_, _ = fmt.Fprintln(output, "Or pass an endpoint:")
-			_, _ = fmt.Fprintln(output, "  "+cmd.CommandPath()+" --endpoint http://localhost:8088")
+			cmd.PrintErrln("Error: missing Gorse base URL.")
+			cmd.PrintErrln()
+			cmd.PrintErrln("Use a saved application:")
+			cmd.PrintErrln("  gorse-cli application use <name>")
+			cmd.PrintErrln("Or set an environment variable:")
+			cmd.PrintErrln("  GORSE_ADMIN_ENDPOINT=http://localhost:8088 "+cmd.CommandPath())
+			cmd.PrintErrln("Or pass an endpoint:")
+			cmd.PrintErrln("  "+cmd.CommandPath()+" --endpoint http://localhost:8088")
 			os.Exit(1)
 		case apiKey == "":
-			output := cmd.ErrOrStderr()
-			_, _ = fmt.Fprintln(output, "Error: missing Gorse admin API key.")
-			_, _ = fmt.Fprintln(output)
-			_, _ = fmt.Fprintln(output, "Save it in an application:")
-			_, _ = fmt.Fprintln(output, "  gorse-cli application add <name> --endpoint http://localhost:8088")
-			_, _ = fmt.Fprintln(output, "Or set an environment variable:")
-			_, _ = fmt.Fprintln(output, "  GORSE_ADMIN_API_KEY=<api-key> "+cmd.CommandPath())
-			_, _ = fmt.Fprintln(output, "Or pass it for this command:")
-			_, _ = fmt.Fprintln(output, "  "+cmd.CommandPath()+" --api-key <api-key>")
+			cmd.PrintErrln("Error: missing Gorse admin API key.")
+			cmd.PrintErrln()
+			cmd.PrintErrln("Save it in an application:")
+			cmd.PrintErrln("  gorse-cli application add <name> --endpoint http://localhost:8088")
+			cmd.PrintErrln("Or set an environment variable:")
+			cmd.PrintErrln("  GORSE_ADMIN_API_KEY=<api-key> "+cmd.CommandPath())
+			cmd.PrintErrln("Or pass it for this command:")
+			cmd.PrintErrln("  "+cmd.CommandPath()+" --api-key <api-key>")
 			os.Exit(1)
 		}
 	}
