@@ -84,7 +84,7 @@ func nextPage(cmd *cobra.Command, cursor string, n int) {
 	if cmd.Flags().Changed("api-key") {
 		parts = append(parts, "--api-key", "YOUR_API_KEY")
 	}
-	_, _ = fmt.Fprintf(cmd.OutOrStdout(), "\nNext page: %s\n", strings.Join(parts, " "))
+	fmt.Fprintf(cmd.OutOrStdout(), "\nNext page: %s\n", strings.Join(parts, " "))
 }
 
 func formatTimestamp(timestamp time.Time) string {

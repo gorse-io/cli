@@ -323,7 +323,7 @@ var applicationAddCmd = &cobra.Command{
 			_, _ = fmt.Fprintln(output, "  gorse-cli application add "+name+" --endpoint http://localhost:8088")
 			os.Exit(1)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "Application %q saved and selected.\n", name)
+		fmt.Fprintf(cmd.OutOrStdout(), "Application %q saved and selected.\n", name)
 	},
 }
 
@@ -337,7 +337,7 @@ var applicationListCmd = &cobra.Command{
 			os.Exit(1)
 		}
 		if len(names) == 0 {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "No applications configured.")
+			fmt.Fprintln(cmd.OutOrStdout(), "No applications configured.")
 			return
 		}
 		current, err := applications.Current()
@@ -383,7 +383,7 @@ var applicationUseCmd = &cobra.Command{
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to save the current application in the system keyring: %v\n", err)
 			os.Exit(1)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "Switched to application %q.\n", name)
+		fmt.Fprintf(cmd.OutOrStdout(), "Switched to application %q.\n", name)
 	},
 }
 
@@ -401,7 +401,7 @@ var applicationDeleteCmd = &cobra.Command{
 			_, _ = fmt.Fprintln(output, "  gorse-cli application list")
 			os.Exit(1)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "Application %q deleted.\n", name)
+		fmt.Fprintf(cmd.OutOrStdout(), "Application %q deleted.\n", name)
 	},
 }
 
@@ -415,7 +415,7 @@ var applicationCurrentCmd = &cobra.Command{
 			os.Exit(1)
 		}
 		if name == "" {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "No current application.")
+			fmt.Fprintln(cmd.OutOrStdout(), "No current application.")
 			return
 		}
 		app, err := applications.Get(name)
@@ -429,6 +429,6 @@ var applicationCurrentCmd = &cobra.Command{
 			_, _ = fmt.Fprintln(output, "  gorse-cli application add "+name+" --endpoint http://localhost:8088")
 			os.Exit(1)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "Name:\t\t%s\nEndpoint:\t%s\n", app.Name, app.Endpoint)
+		fmt.Fprintf(cmd.OutOrStdout(), "Name:\t\t%s\nEndpoint:\t%s\n", app.Name, app.Endpoint)
 	},
 }

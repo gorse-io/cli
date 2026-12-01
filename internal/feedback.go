@@ -57,7 +57,7 @@ var addFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d feedback added\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d feedback added\n", result.RowAffected)
 		return nil
 	},
 }
@@ -74,7 +74,7 @@ var deleteFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d feedback deleted\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d feedback deleted\n", result.RowAffected)
 		return nil
 	},
 }
@@ -167,7 +167,7 @@ var importFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d feedback imported\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d feedback imported\n", result.RowAffected)
 		return nil
 	},
 }

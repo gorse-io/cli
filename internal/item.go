@@ -59,7 +59,7 @@ var addItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d item added\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d item added\n", result.RowAffected)
 		return nil
 	},
 }
@@ -107,7 +107,7 @@ var updateItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d item updated\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d item updated\n", result.RowAffected)
 		return nil
 	},
 }
@@ -124,7 +124,7 @@ var deleteItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d item deleted\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d item deleted\n", result.RowAffected)
 		return nil
 	},
 }
@@ -140,7 +140,7 @@ var itemCategoriesCmd = &cobra.Command{
 			os.Exit(1)
 		}
 		for _, category := range categories {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), category)
+			fmt.Fprintln(cmd.OutOrStdout(), category)
 		}
 	},
 }
@@ -234,7 +234,7 @@ var importItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d items imported\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d items imported\n", result.RowAffected)
 		return nil
 	},
 }

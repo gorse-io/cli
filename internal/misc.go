@@ -76,7 +76,7 @@ var DumpCmd = &cobra.Command{
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to close dump file: %v\n", closeErr)
 			os.Exit(1)
 		}
-		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Data dumped to "+outputPath)
+		fmt.Fprintln(cmd.OutOrStdout(), "Data dumped to "+outputPath)
 	},
 }
 
@@ -87,14 +87,14 @@ var RestoreCmd = &cobra.Command{
  gorse-cli restore backup.bin`,
 	Args: cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "Restore data from %s? Existing users, items, feedback, and cache will be overwritten. Confirm [y/N]: ", args[0])
+		fmt.Fprintf(cmd.OutOrStdout(), "Restore data from %s? Existing users, items, feedback, and cache will be overwritten. Confirm [y/N]: ", args[0])
 		input, err := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
 		if err != nil && !errors.Is(err, io.EOF) {
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read confirmation: %v\n", err)
 			os.Exit(1)
 		}
 		if !strings.EqualFold(strings.TrimSpace(input), "y") {
-			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Restore canceled")
+			fmt.Fprintln(cmd.OutOrStdout(), "Restore canceled")
 			return
 		}
 		file, err := os.Open(args[0])
@@ -112,7 +112,7 @@ var RestoreCmd = &cobra.Command{
 			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to close restore file: %v\n", closeErr)
 			os.Exit(1)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "Restored %d users, %d items, %d feedback in %s.\n",
+		fmt.Fprintf(cmd.OutOrStdout(), "Restored %d users, %d items, %d feedback in %s.\n",
 			stats.Users, stats.Items, stats.Feedback, stats.Duration)
 	},
 }

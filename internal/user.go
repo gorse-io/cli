@@ -46,7 +46,7 @@ var addUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d user added\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d user added\n", result.RowAffected)
 		return nil
 	},
 }
@@ -75,7 +75,7 @@ var updateUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d user updated\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d user updated\n", result.RowAffected)
 		return nil
 	},
 }
@@ -92,7 +92,7 @@ var deleteUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d user deleted\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d user deleted\n", result.RowAffected)
 		return nil
 	},
 }
@@ -169,7 +169,7 @@ var importUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d users imported\n", result.RowAffected)
+		fmt.Fprintf(cmd.OutOrStdout(), "%d users imported\n", result.RowAffected)
 		return nil
 	},
 }
