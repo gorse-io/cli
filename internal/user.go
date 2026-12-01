@@ -46,7 +46,8 @@ var addUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d user added\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d user added\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -74,7 +75,8 @@ var updateUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d user updated\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d user updated\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -90,7 +92,8 @@ var deleteUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d user deleted\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d user deleted\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -98,19 +101,16 @@ var getUserCmd = &cobra.Command{
 	Use:   "get <user-id>",
 	Short: "Get user details",
 	Args:  cobra.ExactArgs(1),
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		user, err := newClient(cmd).GetUser(cmd.Context(), args[0])
 		if err != nil {
-			cmd.PrintErrf("Error: API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		output := cmd.OutOrStdout()
-		return writef(output, "UserId:  %s\n"+
-			"Comment: %s\n"+
-			"Labels:\n%s\n",
-			user.UserId,
-			user.Comment,
-			formatIndentJSON(user.Labels))
+		_, _ = fmt.Fprintf(output, "UserId:  %s\n", user.UserId)
+		_, _ = fmt.Fprintf(output, "Comment: %s\n", user.Comment)
+		_, _ = fmt.Fprintf(output, "Labels:\n%s\n", formatIndentJSON(user.Labels))
 	},
 }
 
@@ -138,7 +138,8 @@ var listUserCmd = &cobra.Command{
 		if _, err := fmt.Fprintln(cmd.OutOrStdout(), t.Render()); err != nil {
 			return err
 		}
-		return nextPage(cmd, users.Cursor, n)
+		nextPage(cmd, users.Cursor, n)
+		return nil
 	},
 }
 
@@ -168,7 +169,8 @@ var importUserCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d users imported\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d users imported\n", result.RowAffected)
+		return nil
 	},
 }
 

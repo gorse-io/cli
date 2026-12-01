@@ -64,15 +64,14 @@ var pipelineGetCmd = &cobra.Command{
 var pipelineResetCmd = &cobra.Command{
 	Use: "reset", Short: "Reset recommendation pipeline configuration to the file defaults", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := writef(cmd.OutOrStdout(), "Reset recommendation pipeline configuration to file defaults? Current pipeline settings will be overwritten. Confirm [y/N]: "); err != nil {
-			return err
-		}
+		_, _ = fmt.Fprint(cmd.OutOrStdout(), "Reset recommendation pipeline configuration to file defaults? Current pipeline settings will be overwritten. Confirm [y/N]: ")
 		input, err := bufio.NewReader(cmd.InOrStdin()).ReadString('\n')
 		if err != nil && !errors.Is(err, io.EOF) {
 			return fmt.Errorf("failed to read confirmation %w", err)
 		}
 		if !strings.EqualFold(strings.TrimSpace(input), "y") {
-			return writeln(cmd.OutOrStdout(), "Pipeline reset canceled")
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Pipeline reset canceled")
+			return nil
 		}
 		value, err := newClient(cmd).ResetConfig()
 		if err != nil {
@@ -81,7 +80,8 @@ var pipelineResetCmd = &cobra.Command{
 		if len(value) > 0 {
 			return marshal(cmd, value)
 		}
-		return writeln(cmd.OutOrStdout(), "Pipeline reset to defaults.")
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Pipeline reset to defaults.")
+		return nil
 	},
 }
 
@@ -170,7 +170,8 @@ var pipelineItemToItemAddCmd = &cobra.Command{
 		if err := p.Save(c); err != nil {
 			return err
 		}
-		return writeln(cmd.OutOrStdout(), "add succeeded:", name)
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "add succeeded:", name)
+		return nil
 	},
 }
 
@@ -204,7 +205,8 @@ var pipelineItemToItemUpdateCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "update succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("item-to-item %q not found", name)
 	},
@@ -232,7 +234,8 @@ var pipelineItemToItemDeleteCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "delete succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("item-to-item %q not found", name)
 	},
@@ -305,7 +308,8 @@ var pipelineUserToUserAddCmd = &cobra.Command{
 		if err := p.Save(c); err != nil {
 			return err
 		}
-		return writeln(cmd.OutOrStdout(), "add succeeded:", name)
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "add succeeded:", name)
+		return nil
 	},
 }
 
@@ -339,7 +343,8 @@ var pipelineUserToUserUpdateCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "update succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("user-to-user %q not found", name)
 	},
@@ -367,7 +372,8 @@ var pipelineUserToUserDeleteCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "delete succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("user-to-user %q not found", name)
 	},
@@ -440,7 +446,8 @@ var pipelineNonPersonalizedAddCmd = &cobra.Command{
 		if err := p.Save(c); err != nil {
 			return err
 		}
-		return writeln(cmd.OutOrStdout(), "add succeeded:", name)
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "add succeeded:", name)
+		return nil
 	},
 }
 
@@ -474,7 +481,8 @@ var pipelineNonPersonalizedUpdateCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "update succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("non-personalized %q not found", name)
 	},
@@ -502,7 +510,8 @@ var pipelineNonPersonalizedDeleteCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "delete succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("non-personalized %q not found", name)
 	},
@@ -577,7 +586,8 @@ var pipelineExternalAddCmd = &cobra.Command{
 		if err := p.Save(c); err != nil {
 			return err
 		}
-		return writeln(cmd.OutOrStdout(), "add succeeded:", name)
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "add succeeded:", name)
+		return nil
 	},
 }
 
@@ -610,7 +620,8 @@ var pipelineExternalUpdateCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "update succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("external %q not found", name)
 	},
@@ -638,7 +649,8 @@ var pipelineExternalDeleteCmd = &cobra.Command{
 			if err := p.Save(c); err != nil {
 				return err
 			}
-			return writeln(cmd.OutOrStdout(), "delete succeeded:", name)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+			return nil
 		}
 		return fmt.Errorf("external %q not found", name)
 	},
@@ -688,7 +700,8 @@ var pipelineCollaborativeUpdateCmd = &cobra.Command{
 		if err := p.Save(c); err != nil {
 			return err
 		}
-		return writeln(cmd.OutOrStdout(), "Updated collaborative")
+		_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Updated collaborative")
+		return nil
 	},
 }
 
@@ -825,7 +838,8 @@ func pipelineUpdateSettings(cmd *cobra.Command, args []string) error {
 	if err := p.SaveChanges(c, changes); err != nil {
 		return err
 	}
-	return writeln(cmd.OutOrStdout(), "Pipeline settings updated.")
+	_, _ = fmt.Fprintln(cmd.OutOrStdout(), "Pipeline settings updated.")
+	return nil
 }
 
 // Pipeline manages recommendation configuration. Writes are read-modify-write:

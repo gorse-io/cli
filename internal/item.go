@@ -59,7 +59,8 @@ var addItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d item added\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d item added\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -106,7 +107,8 @@ var updateItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d item updated\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d item updated\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -122,7 +124,8 @@ var deleteItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d item deleted\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d item deleted\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -130,18 +133,15 @@ var itemCategoriesCmd = &cobra.Command{
 	Use:   "categories",
 	Short: "List item categories",
 	Args:  cobra.NoArgs,
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		categories, err := newClient(cmd).GetCategories()
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		for _, category := range categories {
-			if err := writeln(cmd.OutOrStdout(), category); err != nil {
-				return err
-			}
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), category)
 		}
-		return nil
 	},
 }
 
@@ -149,25 +149,19 @@ var getItemCmd = &cobra.Command{
 	Use:   "get <item-id>",
 	Short: "Get item details",
 	Args:  cobra.ExactArgs(1),
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		item, err := newClient(cmd).GetItem(cmd.Context(), args[0])
 		if err != nil {
-			cmd.PrintErrf("Error: API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		output := cmd.OutOrStdout()
-		return writef(output, "ItemId:     %s\n"+
-			"Comment:    %s\n"+
-			"Categories: %s\n"+
-			"IsHidden:   %t\n"+
-			"Timestamp:  %s\n"+
-			"Labels:\n%s\n",
-			item.ItemId,
-			item.Comment,
-			item.Categories,
-			item.IsHidden,
-			formatTimestamp(item.Timestamp),
-			formatIndentJSON(item.Labels))
+		_, _ = fmt.Fprintf(output, "ItemId:     %s\n", item.ItemId)
+		_, _ = fmt.Fprintf(output, "Comment:    %s\n", item.Comment)
+		_, _ = fmt.Fprintf(output, "Categories: %s\n", item.Categories)
+		_, _ = fmt.Fprintf(output, "IsHidden:   %t\n", item.IsHidden)
+		_, _ = fmt.Fprintf(output, "Timestamp:  %s\n", formatTimestamp(item.Timestamp))
+		_, _ = fmt.Fprintf(output, "Labels:\n%s\n", formatIndentJSON(item.Labels))
 	},
 }
 
@@ -208,7 +202,7 @@ var listItemCmd = &cobra.Command{
 			return err
 		}
 		if len(args) == 0 {
-			return nextPage(cmd, items.Cursor, n)
+			nextPage(cmd, items.Cursor, n)
 		}
 		return nil
 	},
@@ -240,7 +234,8 @@ var importItemCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d items imported\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d items imported\n", result.RowAffected)
+		return nil
 	},
 }
 

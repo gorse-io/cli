@@ -20,7 +20,6 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"io"
 	"reflect"
 	"strings"
 	"time"
@@ -71,9 +70,9 @@ func formatConfigValue(value any) any {
 	}
 }
 
-func nextPage(cmd *cobra.Command, cursor string, n int) error {
+func nextPage(cmd *cobra.Command, cursor string, n int) {
 	if cursor == "" {
-		return nil
+		return
 	}
 	parts := []string{cmd.CommandPath(), "-n", fmt.Sprint(n), "--cursor", cursor}
 	for _, name := range []string{"application", "endpoint"} {
@@ -85,7 +84,7 @@ func nextPage(cmd *cobra.Command, cursor string, n int) error {
 	if cmd.Flags().Changed("api-key") {
 		parts = append(parts, "--api-key", "YOUR_API_KEY")
 	}
-	return writef(cmd.OutOrStdout(), "\nNext page: %s\n", strings.Join(parts, " "))
+	_, _ = fmt.Fprintf(cmd.OutOrStdout(), "\nNext page: %s\n", strings.Join(parts, " "))
 }
 
 func formatTimestamp(timestamp time.Time) string {
@@ -189,14 +188,4 @@ func isLongFloatArray(array reflect.Value) bool {
 		return true
 	}
 	return false
-}
-
-func writef(w io.Writer, format string, args ...any) error {
-	_, err := fmt.Fprintf(w, format, args...)
-	return err
-}
-
-func writeln(w io.Writer, args ...any) error {
-	_, err := fmt.Fprintln(w, args...)
-	return err
 }

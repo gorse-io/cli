@@ -57,7 +57,8 @@ var addFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d feedback added\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d feedback added\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -73,7 +74,8 @@ var deleteFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d feedback deleted\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d feedback deleted\n", result.RowAffected)
+		return nil
 	},
 }
 
@@ -81,7 +83,7 @@ var getFeedbackCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List feedback",
 	Args:  cobra.NoArgs,
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		n := lo.Must(cmd.Flags().GetInt("n"))
 		if n == 0 {
 			n = 10
@@ -119,7 +121,7 @@ var getFeedbackCmd = &cobra.Command{
 			feedback = iterator.Feedback
 		}
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		sort.Slice(feedback, func(i, j int) bool {
@@ -135,7 +137,7 @@ var getFeedbackCmd = &cobra.Command{
 		for _, record := range feedback {
 			t.AppendRow(table.Row{formatTimestamp(record.Timestamp), record.FeedbackType, record.UserId, record.ItemId, fmt.Sprint(record.Value), formatInlineJSON(record.Labels), formatTimestamp(record.Updated), record.Comment})
 		}
-		return writeln(cmd.OutOrStdout(), t.Render())
+		lo.Must(fmt.Fprintln(cmd.OutOrStdout(), t.Render()))
 	},
 }
 
@@ -165,7 +167,8 @@ var importFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		return writef(cmd.OutOrStdout(), "%d feedback imported\n", result.RowAffected)
+		_, _ = fmt.Fprintf(cmd.OutOrStdout(), "%d feedback imported\n", result.RowAffected)
+		return nil
 	},
 }
 

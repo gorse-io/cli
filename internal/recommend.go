@@ -38,7 +38,7 @@ var recommendUserCmd = &cobra.Command{
 	Use:   "item-to-user <user-id> [recommender] [name]",
 	Short: "Get recommendations for a user",
 	Args:  cobra.RangeArgs(1, 3),
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		categories := lo.Must(cmd.Flags().GetStringArray("category"))
 		n := lo.Must(cmd.Flags().GetInt("n"))
 		if n == 0 {
@@ -53,17 +53,17 @@ var recommendUserCmd = &cobra.Command{
 		}
 		recommendations, err := newClient(cmd).GetRecommend(args[0], recommender, name, n, categories)
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
-		return printScoredItems(cmd.OutOrStdout(), recommendations)
+		printScoredItems(cmd.OutOrStdout(), recommendations)
 	},
 }
 
 var getLatestCmd = &cobra.Command{
 	Use:   "latest",
 	Short: "Get latest items",
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		categories := lo.Must(cmd.Flags().GetStringArray("category"))
 		n := lo.Must(cmd.Flags().GetInt("n"))
 		if n == 0 {
@@ -71,10 +71,10 @@ var getLatestCmd = &cobra.Command{
 		}
 		latest, err := newClient(cmd).GetLatest(n, categories)
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
-		return printScoredItems(cmd.OutOrStdout(), latest)
+		printScoredItems(cmd.OutOrStdout(), latest)
 	},
 }
 
@@ -82,7 +82,7 @@ var getNonPersonalizedCmd = &cobra.Command{
 	Use:   "non-personalized <name>",
 	Short: "Get non-personalized recommendations",
 	Args:  cobra.ExactArgs(1),
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		recommendations, err := newClient(cmd).GetNonPersonalized(
 			args[0],
 			lo.Must(cmd.Flags().GetInt("n")),
@@ -90,10 +90,10 @@ var getNonPersonalizedCmd = &cobra.Command{
 			lo.Must(cmd.Flags().GetStringArray("category")),
 		)
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
-		return printScoredItems(cmd.OutOrStdout(), recommendations)
+		printScoredItems(cmd.OutOrStdout(), recommendations)
 	},
 }
 
@@ -101,7 +101,7 @@ var getItemToItemCmd = &cobra.Command{
 	Use:   "item-to-item <name> <item-id>",
 	Short: "Get item-to-item recommendations",
 	Args:  cobra.ExactArgs(2),
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		recommendations, err := newClient(cmd).GetItemToItem(
 			args[0],
 			args[1],
@@ -109,10 +109,10 @@ var getItemToItemCmd = &cobra.Command{
 			lo.Must(cmd.Flags().GetStringArray("category")),
 		)
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
-		return printScoredItems(cmd.OutOrStdout(), recommendations)
+		printScoredItems(cmd.OutOrStdout(), recommendations)
 	},
 }
 
@@ -120,10 +120,10 @@ var getUserToUserCmd = &cobra.Command{
 	Use:   "user-to-user <name> <user-id>",
 	Short: "Get user-to-user recommendations",
 	Args:  cobra.ExactArgs(2),
-	RunE: func(cmd *cobra.Command, args []string) error {
+	Run: func(cmd *cobra.Command, args []string) {
 		recommendations, err := newClient(cmd).GetUserToUser(args[0], args[1], lo.Must(cmd.Flags().GetInt("n")))
 		if err != nil {
-			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		t := table.NewWriter()
@@ -133,11 +133,11 @@ var getUserToUserCmd = &cobra.Command{
 		for _, user := range recommendations {
 			t.AppendRow(table.Row{user.UserId, formatInlineJSON(user.Labels), user.Comment, fmt.Sprint(user.Score)})
 		}
-		return writeln(cmd.OutOrStdout(), t.Render())
+		lo.Must(fmt.Fprintln(cmd.OutOrStdout(), t.Render()))
 	},
 }
 
-func printScoredItems(output io.Writer, items []client.ScoredItem) error {
+func printScoredItems(output io.Writer, items []client.ScoredItem) {
 	t := table.NewWriter()
 	t.SetStyle(table.Style{Box: table.BoxStyle{PaddingRight: "  "}})
 	t.SuppressTrailingSpaces()
@@ -145,7 +145,7 @@ func printScoredItems(output io.Writer, items []client.ScoredItem) error {
 	for _, item := range items {
 		t.AppendRow(table.Row{item.ItemId, fmt.Sprint(item.Categories), fmt.Sprint(item.IsHidden), formatTimestamp(item.Timestamp), formatInlineJSON(item.Labels), item.Comment, fmt.Sprint(item.Score)})
 	}
-	return writeln(output, t.Render())
+	lo.Must(fmt.Fprintln(output, t.Render()))
 }
 
 func init() {
