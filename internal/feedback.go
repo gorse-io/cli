@@ -57,8 +57,7 @@ var addFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		fmt.Fprintf(cmd.OutOrStdout(), "%d feedback added\n", result.RowAffected)
-		return nil
+		return writef(cmd.OutOrStdout(), "%d feedback added\n", result.RowAffected)
 	},
 }
 
@@ -74,8 +73,7 @@ var deleteFeedbackCmd = &cobra.Command{
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		fmt.Fprintf(cmd.OutOrStdout(), "%d feedback deleted\n", result.RowAffected)
-		return nil
+		return writef(cmd.OutOrStdout(), "%d feedback deleted\n", result.RowAffected)
 	},
 }
 
@@ -83,7 +81,7 @@ var getFeedbackCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List feedback",
 	Args:  cobra.NoArgs,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		n := lo.Must(cmd.Flags().GetInt("n"))
 		if n == 0 {
 			n = 10
@@ -121,7 +119,7 @@ var getFeedbackCmd = &cobra.Command{
 			feedback = iterator.Feedback
 		}
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		sort.Slice(feedback, func(i, j int) bool {
@@ -137,7 +135,7 @@ var getFeedbackCmd = &cobra.Command{
 		for _, record := range feedback {
 			t.AppendRow(table.Row{formatTimestamp(record.Timestamp), record.FeedbackType, record.UserId, record.ItemId, fmt.Sprint(record.Value), formatInlineJSON(record.Labels), formatTimestamp(record.Updated), record.Comment})
 		}
-		lo.Must(fmt.Fprintln(cmd.OutOrStdout(), t.Render()))
+		return writeln(cmd.OutOrStdout(), t.Render())
 	},
 }
 
@@ -148,21 +146,26 @@ var importFeedbackCmd = &cobra.Command{
 	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c := newClient(cmd)
+		var file *os.File
+		var err error
 		input := cmd.InOrStdin()
 		if len(args) > 0 && args[0] != "-" {
-			file, err := os.Open(args[0])
+			file, err = os.Open(args[0])
 			if err != nil {
 				return fmt.Errorf("failed to open import file: %w", err)
 			}
-			defer file.Close()
 			input = file
 		}
 		result, err := c.ImportFeedback(input)
+		if file != nil {
+			if closeErr := file.Close(); err == nil && closeErr != nil {
+				return fmt.Errorf("failed to close import file: %w", closeErr)
+			}
+		}
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
-		fmt.Fprintf(cmd.OutOrStdout(), "%d feedback imported\n", result.RowAffected)
-		return nil
+		return writef(cmd.OutOrStdout(), "%d feedback imported\n", result.RowAffected)
 	},
 }
 

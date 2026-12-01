@@ -89,11 +89,7 @@ func (s *CLITestSuite) SetupSuite() {
 		if err != nil {
 			return false
 		}
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return false
-		}
-		return true
+		return resp.Body.Close() == nil && resp.StatusCode == http.StatusOK
 	}, 10*time.Second, 10*time.Millisecond, "master did not become ready")
 
 	t.Setenv("GORSE_ADMIN_ENDPOINT", endpoint)
@@ -269,4 +265,15 @@ func (s *CLITestSuite) TestStats() {
 	} {
 		s.Contains(out, line)
 	}
+}
+
+type brokenOutput struct{}
+
+func (brokenOutput) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+func TestResetPromptWriteError(t *testing.T) {
+	cmd := &cobra.Command{}
+	cmd.SetOut(brokenOutput{})
+	cmd.SetIn(strings.NewReader("n\n"))
+	require.ErrorIs(t, pipelineResetCmd.RunE(cmd, nil), io.ErrClosedPipe)
 }
