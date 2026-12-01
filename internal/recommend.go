@@ -53,7 +53,7 @@ var recommendUserCmd = &cobra.Command{
 		}
 		recommendations, err := newClient(cmd).GetRecommend(args[0], recommender, name, n, categories)
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		printScoredItems(cmd.OutOrStdout(), recommendations)
@@ -71,7 +71,7 @@ var getLatestCmd = &cobra.Command{
 		}
 		latest, err := newClient(cmd).GetLatest(n, categories)
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		printScoredItems(cmd.OutOrStdout(), latest)
@@ -90,7 +90,7 @@ var getNonPersonalizedCmd = &cobra.Command{
 			lo.Must(cmd.Flags().GetStringArray("category")),
 		)
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		printScoredItems(cmd.OutOrStdout(), recommendations)
@@ -109,7 +109,7 @@ var getItemToItemCmd = &cobra.Command{
 			lo.Must(cmd.Flags().GetStringArray("category")),
 		)
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		printScoredItems(cmd.OutOrStdout(), recommendations)
@@ -123,7 +123,7 @@ var getUserToUserCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		recommendations, err := newClient(cmd).GetUserToUser(args[0], args[1], lo.Must(cmd.Flags().GetInt("n")))
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: admin API request failed: %v\n", err)
+			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		t := table.NewWriter()

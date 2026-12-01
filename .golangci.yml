@@ -1,0 +1,6 @@
+version: "2"
+linters:
+  exclusions:
+    rules:
+      - linters: [errcheck]
+        source: '^\s*fmt\.Fprint(f|ln)?\(\s*cmd\.OutOrStdout\(\)\s*[,)]'

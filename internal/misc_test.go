@@ -89,11 +89,7 @@ func (s *CLITestSuite) SetupSuite() {
 		if err != nil {
 			return false
 		}
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return false
-		}
-		return true
+		return resp.Body.Close() == nil && resp.StatusCode == http.StatusOK
 	}, 10*time.Second, 10*time.Millisecond, "master did not become ready")
 
 	t.Setenv("GORSE_ADMIN_ENDPOINT", endpoint)

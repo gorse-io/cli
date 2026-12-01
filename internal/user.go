@@ -104,13 +104,13 @@ var getUserCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		user, err := newClient(cmd).GetUser(cmd.Context(), args[0])
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: API request failed: %v\n", err)
+			cmd.PrintErrf("Error: API request failed: %v\n", err)
 			os.Exit(1)
 		}
 		output := cmd.OutOrStdout()
-		fmt.Fprintf(output, "UserId:  %s\n", user.UserId)
-		fmt.Fprintf(output, "Comment: %s\n", user.Comment)
-		fmt.Fprintf(output, "Labels:\n%s\n", formatIndentJSON(user.Labels))
+		_, _ = fmt.Fprintf(output, "UserId:  %s\n", user.UserId)
+		_, _ = fmt.Fprintf(output, "Comment: %s\n", user.Comment)
+		_, _ = fmt.Fprintf(output, "Labels:\n%s\n", formatIndentJSON(user.Labels))
 	},
 }
 
@@ -150,16 +150,22 @@ var importUserCmd = &cobra.Command{
 	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c := newClient(cmd)
+		var file *os.File
+		var err error
 		input := cmd.InOrStdin()
 		if len(args) > 0 && args[0] != "-" {
-			file, err := os.Open(args[0])
+			file, err = os.Open(args[0])
 			if err != nil {
 				return fmt.Errorf("failed to open import file: %w", err)
 			}
-			defer file.Close()
 			input = file
 		}
 		result, err := c.ImportUsers(input)
+		if file != nil {
+			if closeErr := file.Close(); err == nil && closeErr != nil {
+				return fmt.Errorf("failed to close import file: %w", closeErr)
+			}
+		}
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}

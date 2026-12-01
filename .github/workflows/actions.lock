@@ -7,6 +7,7 @@ workflows:
         - 'actions/checkout@v5'
         - 'actions/setup-go@v5'
         - 'codecov/codecov-action@v5'
+        - 'golangci/golangci-lint-action@v9'
     '.github/workflows/release.yml':
         - 'actions/checkout@v5'
         - 'actions/setup-go@v5'
@@ -41,6 +42,11 @@ dependencies:
         repo_id: 200299178
         uses:
             - 'actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea'
+    'golangci/golangci-lint-action@v9':
+        ref: 'v9'
+        commit: 'sha1-ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a'
+        owner_id: 35628013
+        repo_id: 232539879
     'goreleaser/goreleaser-action@v7':
         ref: 'v7'
         commit: 'sha1-a4f02ab5355a589de60d917a659ce617ed19b3de'

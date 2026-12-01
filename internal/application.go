@@ -214,13 +214,12 @@ func getEndpointAndKey(cmd *cobra.Command) (endpoint, apiKey string) {
 		if applicationName != "" {
 			app, err := applications.Get(applicationName)
 			if err != nil {
-				output := cmd.ErrOrStderr()
-				fmt.Fprintf(output, "Error: application %q was not found.\n", applicationName)
-				fmt.Fprintln(output)
-				fmt.Fprintln(output, "List available applications:")
-				fmt.Fprintln(output, "  gorse-cli application list")
-				fmt.Fprintln(output, "Create it:")
-				fmt.Fprintln(output, "  gorse-cli application add "+applicationName+" --endpoint http://localhost:8088")
+				cmd.PrintErrf("Error: application %q was not found.\n", applicationName)
+				cmd.PrintErrln()
+				cmd.PrintErrln("List available applications:")
+				cmd.PrintErrln("  gorse-cli application list")
+				cmd.PrintErrln("Create it:")
+				cmd.PrintErrln("  gorse-cli application add "+applicationName+" --endpoint http://localhost:8088")
 				os.Exit(1)
 			}
 			if endpoint == "" {
@@ -235,19 +234,18 @@ func getEndpointAndKey(cmd *cobra.Command) (endpoint, apiKey string) {
 	if endpoint == "" || apiKey == "" {
 		applicationName, err := applications.Current()
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read the current application from the system keyring: %v\n", err)
+			cmd.PrintErrf("Error: failed to read the current application from the system keyring: %v\n", err)
 			os.Exit(1)
 		}
 		if applicationName != "" {
 			app, err := applications.Get(applicationName)
 			if err != nil {
-				output := cmd.ErrOrStderr()
-				fmt.Fprintf(output, "Error: current application %q is invalid or incomplete.\n", applicationName)
-				fmt.Fprintln(output)
-				fmt.Fprintln(output, "Choose another application:")
-				fmt.Fprintln(output, "  gorse-cli application use <name>")
-				fmt.Fprintln(output, "Or recreate it:")
-				fmt.Fprintln(output, "  gorse-cli application add "+applicationName+" --endpoint http://localhost:8088")
+				cmd.PrintErrf("Error: current application %q is invalid or incomplete.\n", applicationName)
+				cmd.PrintErrln()
+				cmd.PrintErrln("Choose another application:")
+				cmd.PrintErrln("  gorse-cli application use <name>")
+				cmd.PrintErrln("Or recreate it:")
+				cmd.PrintErrln("  gorse-cli application add "+applicationName+" --endpoint http://localhost:8088")
 				os.Exit(1)
 			}
 			if endpoint == "" {
@@ -311,16 +309,15 @@ var applicationAddCmd = &cobra.Command{
 			var err error
 			apiKey, err = readSecret("Gorse admin API key: ")
 			if err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read API key: %v\n", err)
+				cmd.PrintErrf("Error: failed to read API key: %v\n", err)
 				os.Exit(1)
 			}
 		}
 		if err := applications.Upsert(name, endpoint, apiKey); err != nil {
-			output := cmd.ErrOrStderr()
-			fmt.Fprintf(output, "Error: failed to save application %q: %v\n", name, err)
-			fmt.Fprintln(output)
-			fmt.Fprintln(output, "Example:")
-			fmt.Fprintln(output, "  gorse-cli application add "+name+" --endpoint http://localhost:8088")
+			cmd.PrintErrf("Error: failed to save application %q: %v\n", name, err)
+			cmd.PrintErrln()
+			cmd.PrintErrln("Example:")
+			cmd.PrintErrln("  gorse-cli application add "+name+" --endpoint http://localhost:8088")
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Application %q saved and selected.\n", name)
@@ -333,7 +330,7 @@ var applicationListCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		names, err := applications.List()
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read applications from the system keyring: %v\n", err)
+			cmd.PrintErrf("Error: failed to read applications from the system keyring: %v\n", err)
 			os.Exit(1)
 		}
 		if len(names) == 0 {
@@ -342,7 +339,7 @@ var applicationListCmd = &cobra.Command{
 		}
 		current, err := applications.Current()
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read the current application from the system keyring: %v\n", err)
+			cmd.PrintErrf("Error: failed to read the current application from the system keyring: %v\n", err)
 			os.Exit(1)
 		}
 		t := table.NewWriter()
@@ -352,7 +349,7 @@ var applicationListCmd = &cobra.Command{
 		for _, name := range names {
 			app, err := applications.Get(name)
 			if err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: application %q is invalid or incomplete: %v\n", name, err)
+				cmd.PrintErrf("Error: application %q is invalid or incomplete: %v\n", name, err)
 				os.Exit(1)
 			}
 			currentMarker := ""
@@ -372,15 +369,14 @@ var applicationUseCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		name := args[0]
 		if _, err := applications.Get(name); err != nil {
-			output := cmd.ErrOrStderr()
-			fmt.Fprintf(output, "Error: application %q was not found.\n", name)
-			fmt.Fprintln(output)
-			fmt.Fprintln(output, "List available applications:")
-			fmt.Fprintln(output, "  gorse-cli application list")
+			cmd.PrintErrf("Error: application %q was not found.\n", name)
+			cmd.PrintErrln()
+			cmd.PrintErrln("List available applications:")
+			cmd.PrintErrln("  gorse-cli application list")
 			os.Exit(1)
 		}
 		if err := applications.SetCurrent(name); err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to save the current application in the system keyring: %v\n", err)
+			cmd.PrintErrf("Error: failed to save the current application in the system keyring: %v\n", err)
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Switched to application %q.\n", name)
@@ -394,11 +390,10 @@ var applicationDeleteCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		name := args[0]
 		if err := applications.Delete(name); err != nil {
-			output := cmd.ErrOrStderr()
-			fmt.Fprintf(output, "Error: application %q was not found.\n", name)
-			fmt.Fprintln(output)
-			fmt.Fprintln(output, "List available applications:")
-			fmt.Fprintln(output, "  gorse-cli application list")
+			cmd.PrintErrf("Error: application %q was not found.\n", name)
+			cmd.PrintErrln()
+			cmd.PrintErrln("List available applications:")
+			cmd.PrintErrln("  gorse-cli application list")
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Application %q deleted.\n", name)
@@ -411,7 +406,7 @@ var applicationCurrentCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		name, err := applications.Current()
 		if err != nil {
-			fmt.Fprintf(cmd.ErrOrStderr(), "Error: failed to read the current application from the system keyring: %v\n", err)
+			cmd.PrintErrf("Error: failed to read the current application from the system keyring: %v\n", err)
 			os.Exit(1)
 		}
 		if name == "" {
@@ -420,13 +415,12 @@ var applicationCurrentCmd = &cobra.Command{
 		}
 		app, err := applications.Get(name)
 		if err != nil {
-			output := cmd.ErrOrStderr()
-			fmt.Fprintf(output, "Error: current application %q is invalid or incomplete.\n", name)
-			fmt.Fprintln(output)
-			fmt.Fprintln(output, "Choose another application:")
-			fmt.Fprintln(output, "  gorse-cli application use <name>")
-			fmt.Fprintln(output, "Or add it:")
-			fmt.Fprintln(output, "  gorse-cli application add "+name+" --endpoint http://localhost:8088")
+			cmd.PrintErrf("Error: current application %q is invalid or incomplete.\n", name)
+			cmd.PrintErrln()
+			cmd.PrintErrln("Choose another application:")
+			cmd.PrintErrln("  gorse-cli application use <name>")
+			cmd.PrintErrln("Or add it:")
+			cmd.PrintErrln("  gorse-cli application add "+name+" --endpoint http://localhost:8088")
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Name:\t\t%s\nEndpoint:\t%s\n", app.Name, app.Endpoint)
