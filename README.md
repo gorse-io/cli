@@ -43,6 +43,14 @@ scoop bucket add gorse https://github.com/gorse-io/scoop-bucket
 scoop install gorse-cli
 ```
 
+- Install using Nix (with flakes enabled):
+
+```sh
+nix profile install github:gorse-io/cli
+```
+
+To try it without installing, run `nix run github:gorse-io/cli -- --help`.
+
 - Install using Go:
 
 ```sh
