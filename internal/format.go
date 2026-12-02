@@ -38,38 +38,6 @@ func getConfigValue(configMap map[string]any, names ...string) (string, any, boo
 	return "", nil, false
 }
 
-func formatConfigMap(configMap map[string]any) map[string]any {
-	formatted := make(map[string]any, len(configMap))
-	for key, value := range configMap {
-		formatted[key] = formatConfigValue(value)
-	}
-	return formatted
-}
-
-func formatConfigValue(value any) any {
-	switch v := value.(type) {
-	case time.Duration:
-		s := v.String()
-		if strings.HasSuffix(s, "m0s") {
-			s = s[:len(s)-2]
-		}
-		if strings.HasSuffix(s, "h0m") {
-			s = s[:len(s)-2]
-		}
-		return s
-	case map[string]any:
-		return formatConfigMap(v)
-	case []any:
-		formatted := make([]any, len(v))
-		for i, item := range v {
-			formatted[i] = formatConfigValue(item)
-		}
-		return formatted
-	default:
-		return v
-	}
-}
-
 func nextPage(cmd *cobra.Command, cursor string, n int) {
 	if cursor == "" {
 		return

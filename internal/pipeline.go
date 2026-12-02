@@ -16,7 +16,6 @@ package internal
 
 import (
 	"bufio"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -1065,8 +1064,7 @@ func mergePipelineChanges(target, changes map[string]any) {
 	}
 }
 
-// encodePipeline applies the upstream mapstructure tags and converts durations
-// to strings before JSON encoding so nanosecond precision is retained.
+// encodePipeline applies the upstream mapstructure tags.
 func encodePipeline(value Pipeline) (map[string]any, error) {
 	var fields map[string]any
 	decoder, err := mapstructure.NewDecoder(&mapstructure.DecoderConfig{Result: &fields, Deep: true})
@@ -1074,13 +1072,6 @@ func encodePipeline(value Pipeline) (map[string]any, error) {
 		return nil, err
 	}
 	if err := decoder.Decode(value); err != nil {
-		return nil, err
-	}
-	data, err := json.Marshal(formatConfigMap(fields))
-	if err != nil {
-		return nil, err
-	}
-	if err := json.Unmarshal(data, &fields); err != nil {
 		return nil, err
 	}
 	return fields, nil

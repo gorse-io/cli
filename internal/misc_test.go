@@ -25,7 +25,7 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
-type CLITestSuite struct {
+type baseTestSuite struct {
 	suite.Suite
 	root   *cobra.Command
 	master *master.Master
@@ -47,11 +47,15 @@ func decodeJSONLines[T any](t *testing.T, input string) []T {
 	}
 }
 
+type CLITestSuite struct {
+	baseTestSuite
+}
+
 func TestCLI(t *testing.T) {
 	suite.Run(t, new(CLITestSuite))
 }
 
-func (s *CLITestSuite) SetupSuite() {
+func (s *baseTestSuite) SetupSuite() {
 	t := s.T()
 	log.SetTestLogger(t)
 	tempDir := t.TempDir()
@@ -101,13 +105,13 @@ func (s *CLITestSuite) SetupSuite() {
 	s.root.AddCommand(ApplicationCmd, PipelineCmd, ItemCmd, UserCmd, FeedbackCmd, DumpCmd, RestoreCmd, GetStatsCmd, RecommendCmd)
 }
 
-func (s *CLITestSuite) TearDownTest() {
+func (s *baseTestSuite) TearDownTest() {
 	s.NoError(s.master.DataClient.Purge())
 	s.NoError(s.master.CacheClient.Purge())
 	s.NoError(vectors.Purge(s.T().Context(), s.master.VectorClient))
 }
 
-func (s *CLITestSuite) TearDownSuite() {
+func (s *baseTestSuite) TearDownSuite() {
 	s.master.Shutdown()
 	select {
 	case <-s.done:
@@ -116,7 +120,7 @@ func (s *CLITestSuite) TearDownSuite() {
 	}
 }
 
-func (s *CLITestSuite) EqualTable(expected [][]string, actual string) {
+func (s *baseTestSuite) EqualTable(expected [][]string, actual string) {
 	s.T().Helper()
 	var output bytes.Buffer
 	table := tabwriter.NewWriter(&output, 0, 8, 2, ' ', 0)
@@ -132,7 +136,7 @@ func (s *CLITestSuite) EqualTable(expected [][]string, actual string) {
 	s.Equal(strings.Join(lines, "\n"), actual)
 }
 
-func (s *CLITestSuite) Command(args ...string) (string, error) {
+func (s *baseTestSuite) Command(args ...string) (string, error) {
 	s.T().Helper()
 	commands := []*cobra.Command{s.root}
 	for i := 0; i < len(commands); i++ {
