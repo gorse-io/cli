@@ -33,7 +33,7 @@
       checks = forAllSystems (system:
         let pkgs = nixpkgs.legacyPackages.${system}; in
         { smoke = pkgs.runCommand "gorse-cli-smoke" { } ''
-            ${self.packages.${system}.default}/bin/gorse-cli --version > "$out"
+            ${self.packages.${system}.default}/bin/gorse-cli --version > "$out" 2>&1
             grep -F 'API version:' "$out"
           ''; });
     };
