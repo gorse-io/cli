@@ -6,6 +6,7 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v5'
         - 'actions/setup-go@v5'
+        - 'cachix/install-nix-action@v31'
         - 'codecov/codecov-action@v5'
         - 'golangci/golangci-lint-action@v9'
     '.github/workflows/release.yml':
@@ -35,6 +36,11 @@ dependencies:
         commit: 'sha1-49933ea5288caeca8642d1e84afbd3f7d6820020'
         owner_id: 44036562
         repo_id: 189476904
+    'cachix/install-nix-action@v31':
+        ref: 'v31'
+        commit: 'sha1-3dc140bfc76c49fbd4dd958429132e3746bcb086'
+        owner_id: 36824654
+        repo_id: 212301524
     'codecov/codecov-action@v5':
         ref: 'v5'
         commit: 'sha1-0fb7174895f61a3b6b78fc075e0cd60383518dac'
