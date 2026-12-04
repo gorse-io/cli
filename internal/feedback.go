@@ -15,6 +15,7 @@
 package internal
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"sort"
@@ -45,6 +46,9 @@ var addFeedbackCmd = &cobra.Command{
 			ItemId:       args[2],
 			Value:        lo.Must(cmd.Flags().GetFloat64("value")),
 			Timestamp:    time.Now(),
+		}
+		if err := json.Unmarshal([]byte(lo.Must(cmd.Flags().GetString("labels"))), &feedback.Labels); err != nil {
+			return fmt.Errorf("invalid --labels: %w", err)
 		}
 		if timestamp := lo.Must(cmd.Flags().GetString("timestamp")); timestamp != "" {
 			var err error
@@ -211,6 +215,7 @@ func init() {
 	getFeedbackCmd.Flags().String("user", "", "Filter by user ID")
 	getFeedbackCmd.Flags().String("item", "", "Filter by item ID")
 
+	addFeedbackCmd.Flags().String("labels", "{}", "Labels as JSON")
 	addFeedbackCmd.Flags().Float64("value", 1, "Feedback value")
 	addFeedbackCmd.Flags().String("timestamp", "", "Feedback timestamp in RFC3339 format (default: current time)")
 	deleteFeedbackCmd.Flags().Bool("yes", false, "Confirm deletion (required)")
