@@ -362,6 +362,8 @@ github.com/gorse-io/gorse v0.6.0-alpha.1.0.20261117082459-014b60d9f088 h1:X4LQtq
 github.com/gorse-io/gorse v0.6.0-alpha.1.0.20261117082459-014b60d9f088/go.mod h1:01+yMc6L0v+Ia7kTriibpwrbmXGWJbWHrPC7+1jDos4=
 github.com/gorse-io/gorse-go v0.5.0-alpha.3.0.20260613082921-062d740c10a2 h1:tx7eKfedcqWXNGzO6T5CG8asT5UnwHBkdYKKbZS4z7E=
 github.com/gorse-io/gorse-go v0.5.0-alpha.3.0.20260613082921-062d740c10a2/go.mod h1:ZxmVHzZPKm5pmEIlqaRDwK0rkfTRHlfziO033XZ+RW0=
+github.com/gorse-io/gorse-go v0.5.0-alpha.3.0.20261204023607-0fc5f382fa7c h1:r2jLpmZaRJL3mUsKSnEn7PBEhzEwiyKKEyZB9U9wJ6k=
+github.com/gorse-io/gorse-go v0.5.0-alpha.3.0.20261204023607-0fc5f382fa7c/go.mod h1:ZxmVHzZPKm5pmEIlqaRDwK0rkfTRHlfziO033XZ+RW0=
 github.com/gorse-io/sqlite v1.3.3-0.20260620140844-3b4da3e2b9f2 h1:5URyKN9bYIO+WG3hbfaOkTBHmdLT4U8JQSe2vSEWJDE=
 github.com/gorse-io/sqlite v1.3.3-0.20260620140844-3b4da3e2b9f2/go.mod h1:2A/iJg34FXGCljLiSsmdilFooNtjmfQr7CmcD+2sh68=
 github.com/gorse-io/xvec v0.0.0-20261002134013-db70c9ad03b0 h1:Bo6WLJYujRKQVF+N4bwRxtiLF7u6wATZkPib5K8/wts=

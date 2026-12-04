@@ -66,14 +66,16 @@ func (s *CLITestSuite) TestFeedback() {
 	s.Require().NoError(s.master.DataClient.BatchInsertUsers(ctx, []data.User{{UserId: "feedback-user"}}))
 	s.Require().NoError(s.master.DataClient.BatchInsertItems(ctx, []data.Item{{ItemId: "feedback-item"}}))
 
+	const labels = `{"source":["web","mobile"]}`
 	out, err := s.Command("feedback", "add", "click", "feedback-user", "feedback-item",
-		"--value", "2.5", "--timestamp", "2026-01-02T03:04:05Z")
+		"--labels", labels, "--value", "2.5", "--timestamp", "2026-01-02T03:04:05Z")
 	s.Require().NoError(err)
 	s.Equal("1 feedback added\n", out)
 	records, err := s.master.DataClient.GetUserItemFeedback(ctx, "feedback-user", "feedback-item", "click")
 	s.Require().NoError(err)
 	s.Require().Len(records, 1)
 	click := records[0]
+	s.Equal(map[string]any{"source": []any{"web", "mobile"}}, click.Labels)
 	s.Equal(2.5, click.Value)
 	s.Equal(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), click.Timestamp)
 
@@ -100,8 +102,8 @@ func (s *CLITestSuite) TestFeedback() {
 	s.Equal(1.0, read.Value)
 
 	header := []string{"TIMESTAMP", "FEEDBACK-TYPE", "USER-ID", "ITEM-ID", "VALUE", "LABELS", "UPDATED", "COMMENT"}
-	clickRow := []string{"2026-01-02T03:04:05Z", "click", "feedback-user", "feedback-item", "2.5", "null", click.Updated.Format(time.RFC3339), ""}
-	readRow := []string{"2026-02-03T04:05:06Z", "read", "feedback-user", "feedback-item", "1", "null", read.Updated.Format(time.RFC3339), ""}
+	clickRow := []string{"2026-01-02T03:04:05Z", "click", "feedback-user", "feedback-item", "2.5", labels, click.Updated.Format(time.RFC3339), ""}
+	readRow := []string{"2026-02-03T04:05:06Z", "read", "feedback-user", "feedback-item", "1", "{}", read.Updated.Format(time.RFC3339), ""}
 	for _, flags := range [][]string{
 		nil,
 		{"--user", "feedback-user"},
@@ -131,6 +133,8 @@ func (s *CLITestSuite) TestFeedback() {
 
 	_, err = s.Command("feedback", "add", "click", "feedback-user", "feedback-item", "--timestamp", "invalid")
 	s.ErrorContains(err, "invalid --timestamp")
+	_, err = s.Command("feedback", "add", "click", "feedback-user", "feedback-item", "--labels", "{")
+	s.ErrorContains(err, "invalid --labels")
 	for _, action := range []string{"add", "delete"} {
 		_, err = s.Command("feedback", action)
 		s.ErrorContains(err, "accepts 3 arg(s)")
