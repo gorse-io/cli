@@ -2,7 +2,8 @@ package internal
 
 import (
 	"bytes"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"net/http"
@@ -34,11 +35,11 @@ type baseTestSuite struct {
 
 func decodeJSONLines[T any](t *testing.T, input string) []T {
 	t.Helper()
-	decoder := json.NewDecoder(strings.NewReader(input))
+	decoder := jsontext.NewDecoder(strings.NewReader(input))
 	var records []T
 	for {
 		var record T
-		err := decoder.Decode(&record)
+		err := json.UnmarshalDecode(decoder, &record)
 		if err == io.EOF {
 			return records
 		}
