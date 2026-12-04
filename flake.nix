@@ -15,7 +15,7 @@
             pname = "gorse-cli";
             version = self.shortRev or "dev";
             src = self;
-            vendorHash = "sha256-IqGysZHgTLeuV3ZFDT1dk2xmvHjhVQ6Oef1IzSjTFkU=";
+            vendorHash = "sha256-D/Nq4FPM39KYas4IVQuYu1uiGcAcJrF39sw3nny7Yus=";
             subPackages = [ "." ];
             env.CGO_ENABLED = "0";
             ldflags = [
