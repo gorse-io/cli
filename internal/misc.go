@@ -16,7 +16,8 @@ package internal
 
 import (
 	"bufio"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -130,7 +131,7 @@ var GetStatsCmd = &cobra.Command{
 		_, _ = fmt.Fprintf(output, "BinaryVersion:          %s\n", stats.BinaryVersion)
 		_, _ = fmt.Fprintf(output, "LatestItemsUpdateTime:  %s\n", formatTimestamp(stats.LatestItemsUpdateTime))
 		_, _ = fmt.Fprintf(output, "MatchingModelFitTime:   %s\n", formatTimestamp(stats.MatchingModelFitTime))
-		_, _ = fmt.Fprintf(output, "MatchingModelScore:\n%s\n", lo.Must(json.MarshalIndent(stats.MatchingModelScore, "", "\t")))
+		_, _ = fmt.Fprintf(output, "MatchingModelScore:\n%s\n", lo.Must(json.Marshal(stats.MatchingModelScore, jsontext.WithIndent("\t"), json.Deterministic(true))))
 		_, _ = fmt.Fprintf(output, "NumItemLabels:          %d\n", stats.NumItemLabels)
 		_, _ = fmt.Fprintf(output, "NumItems:               %d\n", stats.NumItems)
 		_, _ = fmt.Fprintf(output, "NumServers:             %d\n", stats.NumServers)
@@ -142,7 +143,7 @@ var GetStatsCmd = &cobra.Command{
 		_, _ = fmt.Fprintf(output, "NumWorkers:             %d\n", stats.NumWorkers)
 		_, _ = fmt.Fprintf(output, "PopularItemsUpdateTime: %s\n", formatTimestamp(stats.PopularItemsUpdateTime))
 		_, _ = fmt.Fprintf(output, "RankingModelFitTime:    %s\n", formatTimestamp(stats.RankingModelFitTime))
-		_, _ = fmt.Fprintf(output, "RankingModelScore:\n%s\n", lo.Must(json.MarshalIndent(stats.RankingModelScore, "", "\t")))
+		_, _ = fmt.Fprintf(output, "RankingModelScore:\n%s\n", lo.Must(json.Marshal(stats.RankingModelScore, jsontext.WithIndent("\t"), json.Deterministic(true))))
 	},
 }
 
@@ -156,9 +157,9 @@ func requireEndpointAndKey(cmd *cobra.Command) (string, string) {
 			cmd.PrintErrln("Create an application:")
 			cmd.PrintErrln("  gorse-cli application add dev --endpoint http://localhost:8088")
 			cmd.PrintErrln("Or use environment variables:")
-			cmd.PrintErrln("  GORSE_ADMIN_ENDPOINT=http://localhost:8088 GORSE_ADMIN_API_KEY=<api-key> "+cmd.CommandPath())
+			cmd.PrintErrln("  GORSE_ADMIN_ENDPOINT=http://localhost:8088 GORSE_ADMIN_API_KEY=<api-key> " + cmd.CommandPath())
 			cmd.PrintErrln("Or pass credentials for this command:")
-			cmd.PrintErrln("  "+cmd.CommandPath()+" --endpoint http://localhost:8088 --api-key <api-key>")
+			cmd.PrintErrln("  " + cmd.CommandPath() + " --endpoint http://localhost:8088 --api-key <api-key>")
 			os.Exit(1)
 		case endpoint == "":
 			cmd.PrintErrln("Error: missing Gorse base URL.")
@@ -166,9 +167,9 @@ func requireEndpointAndKey(cmd *cobra.Command) (string, string) {
 			cmd.PrintErrln("Use a saved application:")
 			cmd.PrintErrln("  gorse-cli application use <name>")
 			cmd.PrintErrln("Or set an environment variable:")
-			cmd.PrintErrln("  GORSE_ADMIN_ENDPOINT=http://localhost:8088 "+cmd.CommandPath())
+			cmd.PrintErrln("  GORSE_ADMIN_ENDPOINT=http://localhost:8088 " + cmd.CommandPath())
 			cmd.PrintErrln("Or pass an endpoint:")
-			cmd.PrintErrln("  "+cmd.CommandPath()+" --endpoint http://localhost:8088")
+			cmd.PrintErrln("  " + cmd.CommandPath() + " --endpoint http://localhost:8088")
 			os.Exit(1)
 		case apiKey == "":
 			cmd.PrintErrln("Error: missing Gorse admin API key.")
@@ -176,9 +177,9 @@ func requireEndpointAndKey(cmd *cobra.Command) (string, string) {
 			cmd.PrintErrln("Save it in an application:")
 			cmd.PrintErrln("  gorse-cli application add <name> --endpoint http://localhost:8088")
 			cmd.PrintErrln("Or set an environment variable:")
-			cmd.PrintErrln("  GORSE_ADMIN_API_KEY=<api-key> "+cmd.CommandPath())
+			cmd.PrintErrln("  GORSE_ADMIN_API_KEY=<api-key> " + cmd.CommandPath())
 			cmd.PrintErrln("Or pass it for this command:")
-			cmd.PrintErrln("  "+cmd.CommandPath()+" --api-key <api-key>")
+			cmd.PrintErrln("  " + cmd.CommandPath() + " --api-key <api-key>")
 			os.Exit(1)
 		}
 	}

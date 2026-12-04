@@ -16,7 +16,7 @@ package internal
 
 import (
 	"bufio"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
@@ -219,7 +219,7 @@ func getEndpointAndKey(cmd *cobra.Command) (endpoint, apiKey string) {
 				cmd.PrintErrln("List available applications:")
 				cmd.PrintErrln("  gorse-cli application list")
 				cmd.PrintErrln("Create it:")
-				cmd.PrintErrln("  gorse-cli application add "+applicationName+" --endpoint http://localhost:8088")
+				cmd.PrintErrln("  gorse-cli application add " + applicationName + " --endpoint http://localhost:8088")
 				os.Exit(1)
 			}
 			if endpoint == "" {
@@ -245,7 +245,7 @@ func getEndpointAndKey(cmd *cobra.Command) (endpoint, apiKey string) {
 				cmd.PrintErrln("Choose another application:")
 				cmd.PrintErrln("  gorse-cli application use <name>")
 				cmd.PrintErrln("Or recreate it:")
-				cmd.PrintErrln("  gorse-cli application add "+applicationName+" --endpoint http://localhost:8088")
+				cmd.PrintErrln("  gorse-cli application add " + applicationName + " --endpoint http://localhost:8088")
 				os.Exit(1)
 			}
 			if endpoint == "" {
@@ -317,7 +317,7 @@ var applicationAddCmd = &cobra.Command{
 			cmd.PrintErrf("Error: failed to save application %q: %v\n", name, err)
 			cmd.PrintErrln()
 			cmd.PrintErrln("Example:")
-			cmd.PrintErrln("  gorse-cli application add "+name+" --endpoint http://localhost:8088")
+			cmd.PrintErrln("  gorse-cli application add " + name + " --endpoint http://localhost:8088")
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Application %q saved and selected.\n", name)
@@ -420,7 +420,7 @@ var applicationCurrentCmd = &cobra.Command{
 			cmd.PrintErrln("Choose another application:")
 			cmd.PrintErrln("  gorse-cli application use <name>")
 			cmd.PrintErrln("Or add it:")
-			cmd.PrintErrln("  gorse-cli application add "+name+" --endpoint http://localhost:8088")
+			cmd.PrintErrln("  gorse-cli application add " + name + " --endpoint http://localhost:8088")
 			os.Exit(1)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Name:\t\t%s\nEndpoint:\t%s\n", app.Name, app.Endpoint)
