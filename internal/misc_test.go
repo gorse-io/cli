@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -54,6 +55,34 @@ type CLITestSuite struct {
 
 func TestCLI(t *testing.T) {
 	suite.Run(t, new(CLITestSuite))
+}
+
+func (s *CLITestSuite) TestUpdateMergeLabels() {
+	for _, entity := range []string{"user", "item"} {
+		s.Run(entity, func() {
+			for _, tc := range []struct {
+				flags []string
+				want  string
+			}{
+				{[]string{"--merge-labels"}, "true"},
+				{nil, "false"},
+			} {
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					s.Equal(http.MethodPatch, r.Method)
+					s.Equal("/api/"+entity+"/test", r.URL.Path)
+					s.Equal(tc.want, r.URL.Query().Get("mergeLabels"))
+					_, _ = fmt.Fprint(w, `{"RowAffected":1}`)
+				}))
+				args := []string{entity, "update", "test", "--endpoint", server.URL, "--labels", `{"role":"writer"}`}
+				out, err := s.Command(append(args, tc.flags...)...)
+				server.Close()
+				s.Require().NoError(err)
+				s.Equal("1 "+entity+" updated\n", out)
+			}
+			_, err := s.Command(entity, "update", "test", "--merge-labels")
+			s.ErrorContains(err, "at least one update flag")
+		})
+	}
 }
 
 func (s *baseTestSuite) SetupSuite() {
