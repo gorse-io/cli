@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/go-viper/mapstructure/v2 v2.5.0
-	github.com/gorse-io/gorse v0.6.0-alpha.1.0.20261117082459-014b60d9f088
+	github.com/gorse-io/gorse v0.6.0-alpha.2.0.20261210143334-c7edaec99636
 	github.com/gorse-io/gorse-go v0.5.0-alpha.3.0.20261210145650-b12aa2aabf5f
 	github.com/jedib0t/go-pretty/v6 v6.9.2
 	github.com/samber/lo v1.53.0
@@ -75,6 +75,7 @@ require (
 	github.com/envoyproxy/go-control-plane/envoy v1.36.0 // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.0 // indirect
 	github.com/erraggy/oastools v1.36.1 // indirect
+	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
 	github.com/expr-lang/expr v1.17.8 // indirect
 	github.com/felixge/httpsnoop v1.0.4 // indirect
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
@@ -177,7 +178,6 @@ require (
 	github.com/nikolalohinski/gonja/v2 v2.7.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.1 // indirect
 	github.com/opencontainers/runtime-spec v1.1.0 // indirect
-	github.com/openzipkin/zipkin-go v0.4.3 // indirect
 	github.com/panjf2000/ants/v2 v2.11.3 // indirect
 	github.com/parquet-go/bitpack v1.0.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.2.4 // indirect
@@ -251,7 +251,6 @@ require (
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.42.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.42.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.42.0 // indirect
-	go.opentelemetry.io/otel/exporters/zipkin v1.42.0 // indirect
 	go.opentelemetry.io/otel/metric v1.43.0 // indirect
 	go.opentelemetry.io/otel/sdk v1.43.0 // indirect
 	go.opentelemetry.io/otel/sdk/metric v1.43.0 // indirect

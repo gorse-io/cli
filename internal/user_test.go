@@ -110,7 +110,7 @@ func (s *CLITestSuite) TestUserPagination() {
 
 func (s *CLITestSuite) TestUserUpdate() {
 	ctx := s.T().Context()
-	_, err := s.Command("user", "add", "updated-user", "--comment", "original comment", "--labels", `{"role":"reader","keep":"original"}`)
+	_, err := s.Command("user", "add", "updated-user", "--comment", "original comment", "--labels", `{"role":"reader","details":{"keep":"original","remove":"obsolete"}}`)
 	s.Require().NoError(err)
 	expected, err := s.master.DataClient.GetUser(ctx, "updated-user")
 	s.Require().NoError(err)
@@ -127,6 +127,10 @@ func (s *CLITestSuite) TestUserUpdate() {
 	s.Require().NoError(err)
 	s.Equal("1 user updated\n", out)
 	expected.Comment = "updated comment"
+	check()
+	_, err = s.Command("user", "update", "updated-user", "--merge-labels", "--labels", `{"details":{"add":"new","remove":null}}`)
+	s.Require().NoError(err)
+	expected.Labels = map[string]any{"role": "reader", "details": map[string]any{"keep": "original", "add": "new"}}
 	check()
 	_, err = s.Command("user", "update", "updated-user", "--labels", `{"role":"writer"}`)
 	s.Require().NoError(err)
@@ -151,6 +155,7 @@ func (s *CLITestSuite) TestUserUpdate() {
 		error string
 	}{
 		{nil, "at least one update flag"},
+		{[]string{"--merge-labels"}, "at least one update flag"},
 		{[]string{"--labels", "invalid"}, "invalid --labels"},
 		{[]string{"--labels", "null"}, "invalid --labels"},
 		{[]string{"--labels", "true", "--comment", "must not change"}, "API request failed"},

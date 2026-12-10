@@ -90,7 +90,7 @@ func (s *RecommendTestSuite) TestRecommendItemToItem() {
 func (s *RecommendTestSuite) TestRecommendUserToUser() {
 	ctx := s.T().Context()
 	s.Require().NoError(s.master.DataClient.BatchInsertUsers(ctx, []data.User{
-		{UserId: "source"},
+		{UserId: "source", Labels: map[string]any{"embedding": []float64{0, 0}}},
 		{UserId: "user-a", Comment: "close user", Labels: map[string]any{"role": "reader"}},
 		{UserId: "user-b", Comment: "other user", Labels: map[string]any{"role": "writer"}},
 	}))
