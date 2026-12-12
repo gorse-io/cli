@@ -71,7 +71,7 @@ var updateUserCmd = &cobra.Command{
 		if patch.Comment == nil && patch.Labels == nil {
 			return fmt.Errorf("at least one update flag is required")
 		}
-		result, err := newClient(cmd).UpdateUser(cmd.Context(), args[0], patch)
+		result, err := newClient(cmd).UpdateUser(cmd.Context(), args[0], patch, lo.Must(cmd.Flags().GetBool("merge-labels")))
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
@@ -218,7 +218,8 @@ func init() {
 
 	addUserCmd.Flags().String("labels", "{}", "Labels as JSON")
 	addUserCmd.Flags().String("comment", "", "Comment")
-	updateUserCmd.Flags().String("labels", "", "Replace labels with JSON ({} or [] to clear)")
+	updateUserCmd.Flags().String("labels", "", "JSON labels (default: replace; use {} or [] to clear)")
+	updateUserCmd.Flags().Bool("merge-labels", false, "Merge --labels into existing labels instead of replacing them")
 	updateUserCmd.Flags().String("comment", "", "Replace comment (empty value clears)")
 	deleteUserCmd.Flags().Bool("yes", false, "Confirm deletion (required)")
 	listUserCmd.Flags().IntP("n", "n", 0, "Number of returned users")
