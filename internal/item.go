@@ -103,7 +103,7 @@ var updateItemCmd = &cobra.Command{
 		if patch.Comment == nil && patch.Labels == nil && patch.IsHidden == nil && patch.Categories == nil && patch.Timestamp == nil {
 			return fmt.Errorf("at least one update flag is required")
 		}
-		result, err := newClient(cmd).UpdateItem(cmd.Context(), args[0], patch)
+		result, err := newClient(cmd).UpdateItem(cmd.Context(), args[0], patch, lo.Must(cmd.Flags().GetBool("merge-labels")))
 		if err != nil {
 			return fmt.Errorf("API request failed: %w", err)
 		}
@@ -287,7 +287,8 @@ func init() {
 	addItemCmd.Flags().StringArray("category", nil, "Item category, repeatable")
 	addItemCmd.Flags().Bool("is-hidden", false, "Hide item from recommendations")
 	addItemCmd.Flags().String("timestamp", "", "Item timestamp in RFC3339 format")
-	updateItemCmd.Flags().String("labels", "", "Replace labels with JSON ({} or [] to clear)")
+	updateItemCmd.Flags().String("labels", "", "JSON labels (default: replace; use {} or [] to clear)")
+	updateItemCmd.Flags().Bool("merge-labels", false, "Merge --labels into existing labels instead of replacing them")
 	updateItemCmd.Flags().String("comment", "", "Replace comment (empty value clears)")
 	updateItemCmd.Flags().StringArray("category", nil, "Replace categories, repeatable (empty value clears all)")
 	updateItemCmd.Flags().Bool("is-hidden", false, "Hide item from recommendations")

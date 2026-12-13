@@ -129,7 +129,7 @@ func (s *CLITestSuite) TestItemUpdate() {
 	ctx := s.T().Context()
 	_, err := s.Command("item", "add", "updated-item", "--comment", "original comment",
 		"--category", "news", "--category", "tech", "--is-hidden",
-		"--timestamp", "2026-01-02T03:04:05Z", "--labels", `{"genre":"science","keep":"original"}`)
+		"--timestamp", "2026-01-02T03:04:05Z", "--labels", `{"genre":"science","details":{"keep":"original","remove":"obsolete"}}`)
 	s.Require().NoError(err)
 	expected, err := s.master.DataClient.GetItem(ctx, "updated-item")
 	s.Require().NoError(err)
@@ -158,6 +158,10 @@ func (s *CLITestSuite) TestItemUpdate() {
 	_, err = s.Command("item", "update", "updated-item", "--timestamp", "2026-02-03T04:05:06Z")
 	s.Require().NoError(err)
 	expected.Timestamp = time.Date(2026, 2, 3, 4, 5, 6, 0, time.UTC)
+	check()
+	_, err = s.Command("item", "update", "updated-item", "--merge-labels", "--labels", `{"details":{"add":"new","remove":null}}`)
+	s.Require().NoError(err)
+	expected.Labels = map[string]any{"genre": "science", "details": map[string]any{"keep": "original", "add": "new"}}
 	check()
 	_, err = s.Command("item", "update", "updated-item", "--labels", `{"genre":"fiction"}`)
 	s.Require().NoError(err)
@@ -191,6 +195,7 @@ func (s *CLITestSuite) TestItemUpdate() {
 		error string
 	}{
 		{nil, "at least one update flag"},
+		{[]string{"--merge-labels"}, "at least one update flag"},
 		{[]string{"--labels", "invalid"}, "invalid --labels"},
 		{[]string{"--labels", "null"}, "invalid --labels"},
 		{[]string{"--timestamp", "invalid"}, "invalid --timestamp"},
