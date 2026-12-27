@@ -15,10 +15,11 @@
 package internal
 
 import (
+	"cmp"
 	"encoding/json/v2"
 	"fmt"
 	"os"
-	"sort"
+	"slices"
 	"time"
 
 	gorse "github.com/gorse-io/gorse-go"
@@ -88,10 +89,7 @@ var getFeedbackCmd = &cobra.Command{
 	Short: "List feedback",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
-		n := lo.Must(cmd.Flags().GetInt("n"))
-		if n == 0 {
-			n = 10
-		}
+		n := cmp.Or(lo.Must(cmd.Flags().GetInt("n")), 10)
 		feedbackType := lo.Must(cmd.Flags().GetString("type"))
 		userID := lo.Must(cmd.Flags().GetString("user"))
 		itemID := lo.Must(cmd.Flags().GetString("item"))
@@ -128,8 +126,8 @@ var getFeedbackCmd = &cobra.Command{
 			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
 			os.Exit(1)
 		}
-		sort.Slice(feedback, func(i, j int) bool {
-			return feedback[i].Timestamp.After(feedback[j].Timestamp)
+		slices.SortFunc(feedback, func(a, b client.Feedback) int {
+			return b.Timestamp.Compare(a.Timestamp)
 		})
 		if n > 0 && n < len(feedback) {
 			feedback = feedback[:n]

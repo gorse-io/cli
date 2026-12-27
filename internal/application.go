@@ -16,12 +16,13 @@ package internal
 
 import (
 	"bufio"
+	"cmp"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -78,15 +79,13 @@ func (c Applications) List() ([]string, error) {
 	if err = json.Unmarshal([]byte(raw), &names); err != nil {
 		return nil, err
 	}
-	names = lo.Uniq(names)
-	sort.Strings(names)
-	return names, nil
+	slices.Sort(names)
+	return slices.Compact(names), nil
 }
 
 func (c Applications) saveNames(names []string) error {
-	names = lo.Uniq(names)
-	sort.Strings(names)
-	raw, err := json.Marshal(names)
+	slices.Sort(names)
+	raw, err := json.Marshal(slices.Compact(names))
 	if err != nil {
 		return err
 	}
@@ -98,10 +97,7 @@ func (c Applications) addName(name string) error {
 	if err != nil {
 		return err
 	}
-	if !lo.Contains(names, name) {
-		names = append(names, name)
-	}
-	return c.saveNames(names)
+	return c.saveNames(append(names, name))
 }
 
 func (c Applications) removeName(name string) ([]string, error) {
@@ -109,8 +105,8 @@ func (c Applications) removeName(name string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	names = lo.Filter(names, func(candidate string, _ int) bool {
-		return candidate != name
+	names = slices.DeleteFunc(names, func(candidate string) bool {
+		return candidate == name
 	})
 	if err = c.saveNames(names); err != nil {
 		return nil, err
@@ -222,12 +218,8 @@ func getEndpointAndKey(cmd *cobra.Command) (endpoint, apiKey string) {
 				cmd.PrintErrln("  gorse-cli application add " + applicationName + " --endpoint http://localhost:8088")
 				os.Exit(1)
 			}
-			if endpoint == "" {
-				endpoint = app.Endpoint
-			}
-			if apiKey == "" {
-				apiKey = app.APIKey
-			}
+			endpoint = cmp.Or(endpoint, app.Endpoint)
+			apiKey = cmp.Or(apiKey, app.APIKey)
 		}
 	}
 
@@ -248,12 +240,8 @@ func getEndpointAndKey(cmd *cobra.Command) (endpoint, apiKey string) {
 				cmd.PrintErrln("  gorse-cli application add " + applicationName + " --endpoint http://localhost:8088")
 				os.Exit(1)
 			}
-			if endpoint == "" {
-				endpoint = app.Endpoint
-			}
-			if apiKey == "" {
-				apiKey = app.APIKey
-			}
+			endpoint = cmp.Or(endpoint, app.Endpoint)
+			apiKey = cmp.Or(apiKey, app.APIKey)
 		}
 	}
 	return

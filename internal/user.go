@@ -15,6 +15,7 @@
 package internal
 
 import (
+	"cmp"
 	"encoding/json/v2"
 	"fmt"
 	"net/url"
@@ -58,7 +59,7 @@ var updateUserCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		var patch gorse.UserPatch
 		if cmd.Flags().Changed("comment") {
-			patch.Comment = lo.ToPtr(lo.Must(cmd.Flags().GetString("comment")))
+			patch.Comment = new(lo.Must(cmd.Flags().GetString("comment")))
 		}
 		if cmd.Flags().Changed("labels") {
 			if err := json.Unmarshal([]byte(lo.Must(cmd.Flags().GetString("labels"))), &patch.Labels); err != nil {
@@ -119,10 +120,7 @@ var listUserCmd = &cobra.Command{
 	Short: "List users",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		n := lo.Must(cmd.Flags().GetInt("n"))
-		if n == 0 {
-			n = 10
-		}
+		n := cmp.Or(lo.Must(cmd.Flags().GetInt("n")), 10)
 		cursor := lo.Must(cmd.Flags().GetString("cursor"))
 		users, err := newClient(cmd).GetUsers(cmd.Context(), n, url.QueryEscape(cursor))
 		if err != nil {

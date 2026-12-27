@@ -15,10 +15,12 @@
 package internal
 
 import (
+	"cmp"
 	"encoding/json/v2"
 	"fmt"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -71,7 +73,7 @@ var updateItemCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		var patch gorse.ItemPatch
 		if cmd.Flags().Changed("comment") {
-			patch.Comment = lo.ToPtr(lo.Must(cmd.Flags().GetString("comment")))
+			patch.Comment = new(lo.Must(cmd.Flags().GetString("comment")))
 		}
 		if cmd.Flags().Changed("labels") {
 			if err := json.Unmarshal([]byte(lo.Must(cmd.Flags().GetString("labels"))), &patch.Labels); err != nil {
@@ -82,11 +84,11 @@ var updateItemCmd = &cobra.Command{
 			}
 		}
 		if cmd.Flags().Changed("is-hidden") {
-			patch.IsHidden = lo.ToPtr(lo.Must(cmd.Flags().GetBool("is-hidden")))
+			patch.IsHidden = new(lo.Must(cmd.Flags().GetBool("is-hidden")))
 		}
 		if cmd.Flags().Changed("category") {
 			patch.Categories = lo.Must(cmd.Flags().GetStringArray("category"))
-			if lo.Contains(patch.Categories, "") {
+			if slices.Contains(patch.Categories, "") {
 				if len(patch.Categories) != 1 {
 					return fmt.Errorf("invalid --category: cannot combine an empty value with other categories")
 				}
@@ -170,10 +172,7 @@ var listItemCmd = &cobra.Command{
 	Short: "List or search items",
 	Args:  cobra.ArbitraryArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		n := lo.Must(cmd.Flags().GetInt("n"))
-		if n == 0 {
-			n = 10
-		}
+		n := cmp.Or(lo.Must(cmd.Flags().GetInt("n")), 10)
 		cursor := lo.Must(cmd.Flags().GetString("cursor"))
 		if len(args) > 0 && cursor != "" {
 			return fmt.Errorf("--cursor is not supported when searching items")

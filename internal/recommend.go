@@ -15,6 +15,7 @@
 package internal
 
 import (
+	"cmp"
 	"fmt"
 	"io"
 	"os"
@@ -40,10 +41,7 @@ var recommendUserCmd = &cobra.Command{
 	Args:  cobra.RangeArgs(1, 3),
 	Run: func(cmd *cobra.Command, args []string) {
 		categories := lo.Must(cmd.Flags().GetStringArray("category"))
-		n := lo.Must(cmd.Flags().GetInt("n"))
-		if n == 0 {
-			n = 10
-		}
+		n := cmp.Or(lo.Must(cmd.Flags().GetInt("n")), 10)
 		var recommender, name string
 		if len(args) > 1 {
 			recommender = args[1]
@@ -65,10 +63,7 @@ var getLatestCmd = &cobra.Command{
 	Short: "Get latest items",
 	Run: func(cmd *cobra.Command, args []string) {
 		categories := lo.Must(cmd.Flags().GetStringArray("category"))
-		n := lo.Must(cmd.Flags().GetInt("n"))
-		if n == 0 {
-			n = 10
-		}
+		n := cmp.Or(lo.Must(cmd.Flags().GetInt("n")), 10)
 		latest, err := newClient(cmd).GetLatest(n, categories)
 		if err != nil {
 			cmd.PrintErrf("Error: admin API request failed: %v\n", err)
