@@ -61,23 +61,12 @@ func formatTimestamp(timestamp time.Time) string {
 
 func formatProgressBar(count, total int) string {
 	const width = 20
-	if count < 0 {
-		count = 0
-	}
-	if total < 0 {
-		total = 0
-	}
-	if total > 0 && count > total {
-		count = total
-	}
 	ratio := 0.0
 	if total > 0 {
+		count = min(max(count, 0), total)
 		ratio = float64(count) / float64(total)
 	}
 	filled := int(ratio*width + 0.5)
-	if filled > width {
-		filled = width
-	}
 	percent := int(ratio*100 + 0.5)
 	return fmt.Sprintf("[%s%s] %d%%",
 		strings.Repeat("#", filled),
@@ -147,7 +136,7 @@ func isLongFloatArray(array reflect.Value) bool {
 		return true
 	case reflect.Interface:
 		// JSON numbers decoded into an interface are float64 values.
-		for i := 0; i < array.Len(); i++ {
+		for i := range array.Len() {
 			kind := array.Index(i).Elem().Kind()
 			if kind != reflect.Float32 && kind != reflect.Float64 {
 				return false

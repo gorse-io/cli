@@ -85,10 +85,8 @@ var pipelineResetCmd = &cobra.Command{
 }
 
 func pipelineHasChanges(cmd *cobra.Command, names ...string) error {
-	for _, name := range names {
-		if cmd.Flags().Changed(name) {
-			return nil
-		}
+	if slices.ContainsFunc(names, cmd.Flags().Changed) {
+		return nil
 	}
 	return fmt.Errorf("no changes supplied")
 }
@@ -783,8 +781,9 @@ func pipelineUpdateSettings(cmd *cobra.Command, args []string) error {
 			path = "early_stopping.patience"
 		default:
 			for _, provider := range []string{"reranker", "decision"} {
-				if strings.HasPrefix(flag.Name, provider+"-") {
-					path = provider + "_api." + strings.TrimPrefix(path, provider+"_")
+				if suffix, ok := strings.CutPrefix(path, provider+"_"); ok {
+					path = provider + "_api." + suffix
+					break
 				}
 			}
 		}
