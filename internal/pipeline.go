@@ -26,6 +26,7 @@ import (
 
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/gorse-io/gorse/client"
+	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"gopkg.in/yaml.v3"
@@ -93,11 +94,15 @@ func pipelineHasChanges(cmd *cobra.Command, names ...string) error {
 
 func pipelineScript(cmd *cobra.Command) (string, error) {
 	if cmd.Flags().Changed("script-file") {
-		path, _ := cmd.Flags().GetString("script-file")
+		path := lo.Must(cmd.Flags().GetString("script-file"))
 		data, err := os.ReadFile(path)
 		return string(data), err
 	}
 	return cmd.Flags().GetString("script")
+}
+
+func (p *Pipeline) findItemToItem(name string) (ItemToItemConfig, int, bool) {
+	return lo.FindIndexOf(p.ItemToItem, func(value ItemToItemConfig) bool { return value.Name == name })
 }
 
 var pipelineItemToItemCmd = &cobra.Command{
@@ -133,10 +138,8 @@ var pipelineItemToItemGetCmd = &cobra.Command{
 		if err := p.Load(newClient(cmd)); err != nil {
 			return err
 		}
-		for _, value := range p.ItemToItem {
-			if value.Name == name {
-				return marshal(cmd, value)
-			}
+		if value, _, ok := p.findItemToItem(name); ok {
+			return marshal(cmd, value)
 		}
 		return fmt.Errorf("item-to-item %q not found", name)
 	},
@@ -156,13 +159,11 @@ var pipelineItemToItemAddCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for _, value := range p.ItemToItem {
-			if value.Name == name {
-				return fmt.Errorf("item-to-item %q already exists", name)
-			}
+		if _, _, ok := p.findItemToItem(name); ok {
+			return fmt.Errorf("item-to-item %q already exists", name)
 		}
-		typ, _ := cmd.Flags().GetString("type")
-		column, _ := cmd.Flags().GetString("column")
+		typ := lo.Must(cmd.Flags().GetString("type"))
+		column := lo.Must(cmd.Flags().GetString("column"))
 		p.ItemToItem = append(p.ItemToItem, ItemToItemConfig{Name: name, Type: typ, Column: column})
 		if err := p.Save(c); err != nil {
 			return err
@@ -189,23 +190,21 @@ var pipelineItemToItemUpdateCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.ItemToItem {
-			if value.Name != name {
-				continue
-			}
-			if cmd.Flags().Changed("type") {
-				p.ItemToItem[i].Type, _ = cmd.Flags().GetString("type")
-			}
-			if cmd.Flags().Changed("column") {
-				p.ItemToItem[i].Column, _ = cmd.Flags().GetString("column")
-			}
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
-			return nil
+		_, i, ok := p.findItemToItem(name)
+		if !ok {
+			return fmt.Errorf("item-to-item %q not found", name)
 		}
-		return fmt.Errorf("item-to-item %q not found", name)
+		if cmd.Flags().Changed("type") {
+			p.ItemToItem[i].Type = lo.Must(cmd.Flags().GetString("type"))
+		}
+		if cmd.Flags().Changed("column") {
+			p.ItemToItem[i].Column = lo.Must(cmd.Flags().GetString("column"))
+		}
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+		return nil
 	},
 }
 
@@ -223,19 +222,21 @@ var pipelineItemToItemDeleteCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.ItemToItem {
-			if value.Name != name {
-				continue
-			}
-			p.ItemToItem = slices.Delete(p.ItemToItem, i, i+1)
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
-			return nil
+		_, i, ok := p.findItemToItem(name)
+		if !ok {
+			return fmt.Errorf("item-to-item %q not found", name)
 		}
-		return fmt.Errorf("item-to-item %q not found", name)
+		p.ItemToItem = slices.Delete(p.ItemToItem, i, i+1)
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+		return nil
 	},
+}
+
+func (p *Pipeline) findUserToUser(name string) (UserToUserConfig, int, bool) {
+	return lo.FindIndexOf(p.UserToUser, func(value UserToUserConfig) bool { return value.Name == name })
 }
 
 var pipelineUserToUserCmd = &cobra.Command{
@@ -271,10 +272,8 @@ var pipelineUserToUserGetCmd = &cobra.Command{
 		if err := p.Load(newClient(cmd)); err != nil {
 			return err
 		}
-		for _, value := range p.UserToUser {
-			if value.Name == name {
-				return marshal(cmd, value)
-			}
+		if value, _, ok := p.findUserToUser(name); ok {
+			return marshal(cmd, value)
 		}
 		return fmt.Errorf("user-to-user %q not found", name)
 	},
@@ -294,13 +293,11 @@ var pipelineUserToUserAddCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for _, value := range p.UserToUser {
-			if value.Name == name {
-				return fmt.Errorf("user-to-user %q already exists", name)
-			}
+		if _, _, ok := p.findUserToUser(name); ok {
+			return fmt.Errorf("user-to-user %q already exists", name)
 		}
-		typ, _ := cmd.Flags().GetString("type")
-		column, _ := cmd.Flags().GetString("column")
+		typ := lo.Must(cmd.Flags().GetString("type"))
+		column := lo.Must(cmd.Flags().GetString("column"))
 		p.UserToUser = append(p.UserToUser, UserToUserConfig{Name: name, Type: typ, Column: column})
 		if err := p.Save(c); err != nil {
 			return err
@@ -327,23 +324,21 @@ var pipelineUserToUserUpdateCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.UserToUser {
-			if value.Name != name {
-				continue
-			}
-			if cmd.Flags().Changed("type") {
-				p.UserToUser[i].Type, _ = cmd.Flags().GetString("type")
-			}
-			if cmd.Flags().Changed("column") {
-				p.UserToUser[i].Column, _ = cmd.Flags().GetString("column")
-			}
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
-			return nil
+		_, i, ok := p.findUserToUser(name)
+		if !ok {
+			return fmt.Errorf("user-to-user %q not found", name)
 		}
-		return fmt.Errorf("user-to-user %q not found", name)
+		if cmd.Flags().Changed("type") {
+			p.UserToUser[i].Type = lo.Must(cmd.Flags().GetString("type"))
+		}
+		if cmd.Flags().Changed("column") {
+			p.UserToUser[i].Column = lo.Must(cmd.Flags().GetString("column"))
+		}
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+		return nil
 	},
 }
 
@@ -361,19 +356,21 @@ var pipelineUserToUserDeleteCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.UserToUser {
-			if value.Name != name {
-				continue
-			}
-			p.UserToUser = slices.Delete(p.UserToUser, i, i+1)
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
-			return nil
+		_, i, ok := p.findUserToUser(name)
+		if !ok {
+			return fmt.Errorf("user-to-user %q not found", name)
 		}
-		return fmt.Errorf("user-to-user %q not found", name)
+		p.UserToUser = slices.Delete(p.UserToUser, i, i+1)
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+		return nil
 	},
+}
+
+func (p *Pipeline) findNonPersonalized(name string) (NonPersonalizedConfig, int, bool) {
+	return lo.FindIndexOf(p.NonPersonalized, func(value NonPersonalizedConfig) bool { return value.Name == name })
 }
 
 var pipelineNonPersonalizedCmd = &cobra.Command{
@@ -409,10 +406,8 @@ var pipelineNonPersonalizedGetCmd = &cobra.Command{
 		if err := p.Load(newClient(cmd)); err != nil {
 			return err
 		}
-		for _, value := range p.NonPersonalized {
-			if value.Name == name {
-				return marshal(cmd, value)
-			}
+		if value, _, ok := p.findNonPersonalized(name); ok {
+			return marshal(cmd, value)
 		}
 		return fmt.Errorf("non-personalized %q not found", name)
 	},
@@ -432,13 +427,11 @@ var pipelineNonPersonalizedAddCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for _, value := range p.NonPersonalized {
-			if value.Name == name {
-				return fmt.Errorf("non-personalized %q already exists", name)
-			}
+		if _, _, ok := p.findNonPersonalized(name); ok {
+			return fmt.Errorf("non-personalized %q already exists", name)
 		}
-		score, _ := cmd.Flags().GetString("score")
-		filter, _ := cmd.Flags().GetString("filter")
+		score := lo.Must(cmd.Flags().GetString("score"))
+		filter := lo.Must(cmd.Flags().GetString("filter"))
 		p.NonPersonalized = append(p.NonPersonalized, NonPersonalizedConfig{Name: name, Score: score, Filter: filter})
 		if err := p.Save(c); err != nil {
 			return err
@@ -465,23 +458,21 @@ var pipelineNonPersonalizedUpdateCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.NonPersonalized {
-			if value.Name != name {
-				continue
-			}
-			if cmd.Flags().Changed("score") {
-				p.NonPersonalized[i].Score, _ = cmd.Flags().GetString("score")
-			}
-			if cmd.Flags().Changed("filter") {
-				p.NonPersonalized[i].Filter, _ = cmd.Flags().GetString("filter")
-			}
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
-			return nil
+		_, i, ok := p.findNonPersonalized(name)
+		if !ok {
+			return fmt.Errorf("non-personalized %q not found", name)
 		}
-		return fmt.Errorf("non-personalized %q not found", name)
+		if cmd.Flags().Changed("score") {
+			p.NonPersonalized[i].Score = lo.Must(cmd.Flags().GetString("score"))
+		}
+		if cmd.Flags().Changed("filter") {
+			p.NonPersonalized[i].Filter = lo.Must(cmd.Flags().GetString("filter"))
+		}
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+		return nil
 	},
 }
 
@@ -499,19 +490,21 @@ var pipelineNonPersonalizedDeleteCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.NonPersonalized {
-			if value.Name != name {
-				continue
-			}
-			p.NonPersonalized = slices.Delete(p.NonPersonalized, i, i+1)
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
-			return nil
+		_, i, ok := p.findNonPersonalized(name)
+		if !ok {
+			return fmt.Errorf("non-personalized %q not found", name)
 		}
-		return fmt.Errorf("non-personalized %q not found", name)
+		p.NonPersonalized = slices.Delete(p.NonPersonalized, i, i+1)
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+		return nil
 	},
+}
+
+func (p *Pipeline) findExternal(name string) (ExternalConfig, int, bool) {
+	return lo.FindIndexOf(p.External, func(value ExternalConfig) bool { return value.Name == name })
 }
 
 var pipelineExternalCmd = &cobra.Command{
@@ -547,10 +540,8 @@ var pipelineExternalGetCmd = &cobra.Command{
 		if err := p.Load(newClient(cmd)); err != nil {
 			return err
 		}
-		for _, value := range p.External {
-			if value.Name == name {
-				return marshal(cmd, value)
-			}
+		if value, _, ok := p.findExternal(name); ok {
+			return marshal(cmd, value)
 		}
 		return fmt.Errorf("external %q not found", name)
 	},
@@ -574,10 +565,8 @@ var pipelineExternalAddCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for _, value := range p.External {
-			if value.Name == name {
-				return fmt.Errorf("external %q already exists", name)
-			}
+		if _, _, ok := p.findExternal(name); ok {
+			return fmt.Errorf("external %q already exists", name)
 		}
 		p.External = append(p.External, ExternalConfig{Name: name, Script: script})
 		if err := p.Save(c); err != nil {
@@ -609,18 +598,16 @@ var pipelineExternalUpdateCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.External {
-			if value.Name != name {
-				continue
-			}
-			p.External[i].Script = script
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
-			return nil
+		_, i, ok := p.findExternal(name)
+		if !ok {
+			return fmt.Errorf("external %q not found", name)
 		}
-		return fmt.Errorf("external %q not found", name)
+		p.External[i].Script = script
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "update succeeded:", name)
+		return nil
 	},
 }
 
@@ -638,18 +625,16 @@ var pipelineExternalDeleteCmd = &cobra.Command{
 		if err := p.Load(c); err != nil {
 			return err
 		}
-		for i, value := range p.External {
-			if value.Name != name {
-				continue
-			}
-			p.External = slices.Delete(p.External, i, i+1)
-			if err := p.Save(c); err != nil {
-				return err
-			}
-			fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
-			return nil
+		_, i, ok := p.findExternal(name)
+		if !ok {
+			return fmt.Errorf("external %q not found", name)
 		}
-		return fmt.Errorf("external %q not found", name)
+		p.External = slices.Delete(p.External, i, i+1)
+		if err := p.Save(c); err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.OutOrStdout(), "delete succeeded:", name)
+		return nil
 	},
 }
 
@@ -680,19 +665,19 @@ var pipelineCollaborativeUpdateCmd = &cobra.Command{
 			return err
 		}
 		if cmd.Flags().Changed("type") {
-			p.Collaborative.Type, _ = cmd.Flags().GetString("type")
+			p.Collaborative.Type = lo.Must(cmd.Flags().GetString("type"))
 		}
 		if cmd.Flags().Changed("fit-period") {
-			p.Collaborative.FitPeriod, _ = cmd.Flags().GetDuration("fit-period")
+			p.Collaborative.FitPeriod = lo.Must(cmd.Flags().GetDuration("fit-period"))
 		}
 		if cmd.Flags().Changed("fit-epoch") {
-			p.Collaborative.FitEpoch, _ = cmd.Flags().GetInt("fit-epoch")
+			p.Collaborative.FitEpoch = lo.Must(cmd.Flags().GetInt("fit-epoch"))
 		}
 		if cmd.Flags().Changed("optimize-period") {
-			p.Collaborative.OptimizePeriod, _ = cmd.Flags().GetDuration("optimize-period")
+			p.Collaborative.OptimizePeriod = lo.Must(cmd.Flags().GetDuration("optimize-period"))
 		}
 		if cmd.Flags().Changed("optimize-trials") {
-			p.Collaborative.OptimizeTrials, _ = cmd.Flags().GetInt("optimize-trials")
+			p.Collaborative.OptimizeTrials = lo.Must(cmd.Flags().GetInt("optimize-trials"))
 		}
 		if err := p.Save(c); err != nil {
 			return err
@@ -790,20 +775,19 @@ func pipelineUpdateSettings(cmd *cobra.Command, args []string) error {
 		var value any
 		switch flag.Value.Type() {
 		case "string":
-			value, _ = cmd.Flags().GetString(flag.Name)
+			value = lo.Must(cmd.Flags().GetString(flag.Name))
 		case "int":
-			value, _ = cmd.Flags().GetInt(flag.Name)
+			value = lo.Must(cmd.Flags().GetInt(flag.Name))
 		case "uint":
-			value, _ = cmd.Flags().GetUint(flag.Name)
+			value = lo.Must(cmd.Flags().GetUint(flag.Name))
 		case "bool":
-			value, _ = cmd.Flags().GetBool(flag.Name)
+			value = lo.Must(cmd.Flags().GetBool(flag.Name))
 		case "float64":
-			value, _ = cmd.Flags().GetFloat64(flag.Name)
+			value = lo.Must(cmd.Flags().GetFloat64(flag.Name))
 		case "duration":
-			duration, _ := cmd.Flags().GetDuration(flag.Name)
-			value = duration.String()
+			value = lo.Must(cmd.Flags().GetDuration(flag.Name)).String()
 		case "stringArray":
-			values, _ := cmd.Flags().GetStringArray(flag.Name)
+			values := lo.Must(cmd.Flags().GetStringArray(flag.Name))
 			// A single explicit empty value clears a list, rather than sending [""].
 			if len(values) == 1 && values[0] == "" {
 				values = []string{}

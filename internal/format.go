@@ -45,7 +45,7 @@ func nextPage(cmd *cobra.Command, cursor string, n int) {
 	parts := []string{cmd.CommandPath(), "-n", fmt.Sprint(n), "--cursor", cursor}
 	for _, name := range []string{"application", "endpoint"} {
 		if cmd.Flags().Changed(name) {
-			value, _ := cmd.Flags().GetString(name)
+			value := lo.Must(cmd.Flags().GetString(name))
 			parts = append(parts, "--"+name, value)
 		}
 	}
