@@ -103,8 +103,8 @@ func (s *RecommendTestSuite) TestRecommendUserToUser() {
 	}))
 	s.Require().NoError(s.master.VectorClient.Optimize(ctx, collection))
 	header := []string{"USER-ID", "LABELS", "COMMENT", "SCORE"}
-	first := []string{"user-a", `{"role":"reader"}`, "close user", "0.5"}
-	second := []string{"user-b", `{"role":"writer"}`, "other user", "0.2"}
+	first := []string{"user-a", `{"role":"reader"}`, "close user", "1"}
+	second := []string{"user-b", `{"role":"writer"}`, "other user", "2"}
 	out, err := s.Command("recommend", "user-to-user", "similar", "source", "-n", "1")
 	s.Require().NoError(err)
 	s.EqualTable([][]string{
