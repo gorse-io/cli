@@ -51,15 +51,11 @@ nix profile install github:gorse-io/cli
 
 To try it without installing, run `nix run github:gorse-io/cli -- --help`.
 
-- Install from the main branch using Go 1.27 or later:
+- Install using Go:
 
 ```sh
-go install github.com/gorse-io/cli@main
-cli --version
+go install github.com/gorse-io/cli@latest
 ```
-
-Go installs the executable as `cli`, not `gorse-cli`. Use `cli` in the examples below.
-If your shell cannot find it, add `GOBIN` (by default, `$(go env GOPATH)/bin`) to your `PATH`.
 
 ## Shell Completion
 
