@@ -90,21 +90,21 @@ func (s *RecommendTestSuite) TestRecommendItemToItem() {
 func (s *RecommendTestSuite) TestRecommendUserToUser() {
 	ctx := s.T().Context()
 	s.Require().NoError(s.master.DataClient.BatchInsertUsers(ctx, []data.User{
-		{UserId: "source", Labels: map[string]any{"embedding": []float64{0, 0}}},
+		{UserId: "source", Labels: map[string]any{"embedding": []float64{1, 0}}},
 		{UserId: "user-a", Comment: "close user", Labels: map[string]any{"role": "reader"}},
 		{UserId: "user-b", Comment: "other user", Labels: map[string]any{"role": "writer"}},
 	}))
 	collection := vectors.UserToUserCollection("similar")
-	s.Require().NoError(s.master.VectorClient.AddCollection(ctx, collection, 2, vectors.Euclidean, vectors.VectorConfig{}))
+	s.Require().NoError(s.master.VectorClient.AddCollection(ctx, collection, 2, vectors.Cosine, vectors.VectorConfig{}))
 	s.Require().NoError(s.master.VectorClient.AddVectors(ctx, collection, []vectors.Vector{
-		{Id: "source", Values: []float32{0, 0}},
-		{Id: "user-a", Values: []float32{1, 0}},
-		{Id: "user-b", Values: []float32{2, 0}},
+		{Id: "source", Values: []float32{1, 0}},
+		{Id: "user-a", Values: []float32{10, 0}},
+		{Id: "user-b", Values: []float32{0, 1}},
 	}))
 	s.Require().NoError(s.master.VectorClient.Optimize(ctx, collection))
 	header := []string{"USER-ID", "LABELS", "COMMENT", "SCORE"}
-	first := []string{"user-a", `{"role":"reader"}`, "close user", "0.5"}
-	second := []string{"user-b", `{"role":"writer"}`, "other user", "0.2"}
+	first := []string{"user-a", `{"role":"reader"}`, "close user", "1"}
+	second := []string{"user-b", `{"role":"writer"}`, "other user", "0"}
 	out, err := s.Command("recommend", "user-to-user", "similar", "source", "-n", "1")
 	s.Require().NoError(err)
 	s.EqualTable([][]string{

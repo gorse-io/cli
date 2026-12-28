@@ -887,6 +887,7 @@ type ItemToItemConfig struct {
 	Name   string `mapstructure:"name" json:"name"`
 	Type   string `mapstructure:"type" json:"type" validate:"oneof=embedding tags users auto"`
 	Column string `mapstructure:"column" json:"column" validate:"item_expr"`
+	Score  string `mapstructure:"score" json:"score" validate:"item_expr"`
 }
 
 type UserToUserConfig struct {
